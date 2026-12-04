@@ -373,74 +373,7 @@
     flex-direction: column;
     gap: 8px;
     position: relative;
-    perspective: 1150px;
     overflow: hidden;
-  }
-
-  /* FEIXE LASER NEON DA TRANSIÇÃO */
-  .fx-beam {
-    position: absolute;
-    top: -10%;
-    bottom: -10%;
-    left: 0;
-    width: 36%;
-    pointer-events: none;
-    z-index: 45;
-    opacity: 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--fx-accent, #52d6e8) 44%,
-      rgba(255, 255, 255, 0.92) 50%,
-      var(--fx-accent, #52d6e8) 56%,
-      transparent 100%
-    );
-    transform: translate3d(-140%, 0, 0) skewX(-14deg);
-    will-change: transform, opacity;
-  }
-
-  .fx-beam.sweep-fwd {
-    animation: fxBeamFwd 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .fx-beam.sweep-bwd {
-    animation: fxBeamBwd 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  @keyframes fxBeamFwd {
-    0%   { opacity: 0; transform: translate3d(-135%, 0, 0) skewX(-14deg); }
-    18%  { opacity: 0.72; }
-    72%  { opacity: 0.55; }
-    100% { opacity: 0; transform: translate3d(310%, 0, 0) skewX(-14deg); }
-  }
-
-  @keyframes fxBeamBwd {
-    0%   { opacity: 0; transform: translate3d(310%, 0, 0) skewX(14deg); }
-    18%  { opacity: 0.72; }
-    72%  { opacity: 0.55; }
-    100% { opacity: 0; transform: translate3d(-135%, 0, 0) skewX(14deg); }
-  }
-
-  /* ONDA RADIAL LUMINOSA DE IMPACTO */
-  .fx-burst {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 44;
-    opacity: 0;
-    background: radial-gradient(circle at 50% 45%, var(--fx-accent, #52d6e8) 0%, transparent 66%);
-    transform: scale(0.4);
-    will-change: transform, opacity;
-  }
-
-  .fx-burst.pop {
-    animation: fxBurstPop 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes fxBurstPop {
-    0%   { opacity: 0.45; transform: scale(0.35); }
-    45%  { opacity: 0.24; transform: scale(1.18); }
-    100% { opacity: 0; transform: scale(1.55); }
   }
 
   .board {
@@ -538,44 +471,43 @@
   .card {
     background: var(--card);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    border-left: 5px solid var(--accent, var(--cyan));
-    border-radius: 12px;
-    padding: clamp(12px, 1.02vw, 18px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    border-left: 4px solid var(--accent, var(--cyan));
+    border-radius: 11px;
+    padding: clamp(9px, 0.85vw, 14px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
     cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.18s ease, background 0.18s ease;
     flex: none;
   }
 
   .card:hover {
     background: var(--card-hover);
     border-color: rgba(255, 255, 255, 0.22);
-    transform: translateY(-1px);
   }
 
   .card-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 7px;
+    gap: 5px;
+    margin-bottom: 5px;
     flex-wrap: wrap;
   }
 
   .oc-badge {
     color: #d6e4f5;
-    font-size: clamp(11.5px, 0.82vw, 15px);
+    font-size: clamp(10px, 0.7vw, 13px);
     letter-spacing: 0.04em;
     font-weight: 850;
     background: rgba(255, 255, 255, 0.09);
-    padding: 3px 9px;
-    border-radius: 7px;
+    padding: 2px 7px;
+    border-radius: 6px;
   }
 
   .pill-tag {
-    font-size: clamp(10.5px, 0.76vw, 14px);
+    font-size: clamp(9.5px, 0.66vw, 12px);
     font-weight: 850;
-    padding: 3px 9px;
+    padding: 2px 7px;
     border-radius: 99px;
     white-space: nowrap;
     letter-spacing: 0.04em;
@@ -587,10 +519,10 @@
   .pill-purple { color: #dfd2ff; background: rgba(181, 156, 255, 0.18); border: 1px solid rgba(181, 156, 255, 0.34); }
 
   .client-name {
-    margin: 0 0 8px;
-    font-size: clamp(15px, 1.18vw, 22px);
+    margin: 0 0 6px;
+    font-size: clamp(13px, 1vw, 18.5px);
     font-weight: 900;
-    line-height: 1.2;
+    line-height: 1.18;
     color: #ffffff;
     letter-spacing: -0.01em;
     word-break: break-word;
@@ -600,23 +532,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 6px 10px;
-    margin-bottom: 8px;
-    border-radius: 9px;
+    gap: 6px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    border-radius: 8px;
     background: rgba(255, 255, 255, 0.07);
   }
 
   .montador-label {
     color: #a4b8d1;
     font-weight: 800;
-    font-size: clamp(10px, 0.72vw, 13px);
+    font-size: clamp(9px, 0.62vw, 11.5px);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
   .montador-name {
-    font-size: clamp(12.5px, 0.92vw, 17px);
+    font-size: clamp(11px, 0.8vw, 14.5px);
     font-weight: 900;
     text-align: right;
   }
@@ -627,45 +559,45 @@
   .card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px 10px;
-    padding-top: 8px;
+    gap: 5px 8px;
+    padding-top: 6px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .kv-label {
     color: #93a9c4;
-    font-size: clamp(9.5px, 0.68vw, 12.5px);
+    font-size: clamp(8.5px, 0.58vw, 11px);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .kv-val {
     color: #f3f7fd;
-    font-size: clamp(12.5px, 0.9vw, 17px);
+    font-size: clamp(11px, 0.78vw, 14.5px);
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.18;
   }
 
   .obs-box {
-    margin-top: 8px;
-    padding: 7px 10px;
-    border-radius: 8px;
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
     background: rgba(255, 200, 87, 0.16);
     border: 1px solid rgba(255, 200, 87, 0.36);
     color: #ffeaaf;
-    font-size: clamp(11.5px, 0.82vw, 15px);
+    font-size: clamp(10px, 0.72vw, 13px);
     font-weight: 800;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   .empty {
     color: #8ba0b8;
     text-align: center;
-    padding: 32px 12px;
-    font-size: clamp(13px, 0.92vw, 17px);
-    line-height: 1.5;
+    padding: 28px 10px;
+    font-size: clamp(12px, 0.84vw, 15px);
+    line-height: 1.45;
   }
 
   /* APRESENTAÇÃO INTERATIVA TV (6 SLIDES + PAGINAÇÃO SUAVE) */
@@ -762,178 +694,91 @@
     text-align: right;
   }
 
-  /* EFEITOS CHAMATIVOS DE TRANSIÇÃO DE TELA (GPU-ACELERADOS PARA SMART TV) */
-  .board {
-    will-change: transform, opacity;
-    transform-origin: center center;
-    transform-style: preserve-3d;
-  }
-
-  /* 1) DESLIZAR TURBO (COM INCLINAÇÃO E REBOTE ELÁSTICO) */
+  /* TRANSIÇÕES LEVES E FLUIDAS PARA SMART TV (APENAS OPACITY + TRANSFORM 2D) */
   @keyframes fxSlideOutFwd {
-    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
-    100% { opacity: 0; transform: translate3d(-180px, 0, 0) scale(0.91) skewX(-5deg); }
+    from { opacity: 1; transform: translate3d(0, 0, 0); }
+    to   { opacity: 0; transform: translate3d(-28px, 0, 0); }
   }
   @keyframes fxSlideInFwd {
-    0%   { opacity: 0; transform: translate3d(200px, 0, 0) scale(0.91) skewX(5deg); }
-    68%  { opacity: 1; transform: translate3d(-14px, 0, 0) scale(1.015) skewX(-0.8deg); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
+    from { opacity: 0; transform: translate3d(32px, 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes fxSlideOutBwd {
-    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
-    100% { opacity: 0; transform: translate3d(180px, 0, 0) scale(0.91) skewX(5deg); }
+    from { opacity: 1; transform: translate3d(0, 0, 0); }
+    to   { opacity: 0; transform: translate3d(28px, 0, 0); }
   }
   @keyframes fxSlideInBwd {
-    0%   { opacity: 0; transform: translate3d(-200px, 0, 0) scale(0.91) skewX(-5deg); }
-    68%  { opacity: 1; transform: translate3d(14px, 0, 0) scale(1.015) skewX(0.8deg); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
+    from { opacity: 0; transform: translate3d(-32px, 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
-  /* 2) ZOOM IMPACTO CINEMA */
   @keyframes fxZoomOut {
-    0%   { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.80); }
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(0.975); }
   }
   @keyframes fxZoomIn {
-    0%   { opacity: 0; transform: scale(1.16); }
-    65%  { opacity: 1; transform: scale(0.985); }
-    100% { opacity: 1; transform: scale(1); }
+    from { opacity: 0; transform: scale(1.025); }
+    to   { opacity: 1; transform: scale(1); }
   }
 
-  /* 3) GIRO 3D EM PERSPECTIVA */
-  @keyframes fxFlipOutFwd {
-    0%   { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
-    100% { opacity: 0; transform: rotateY(-46deg) translate3d(-90px, 0, -80px) scale(0.87); }
+  @keyframes fxRiseOut {
+    from { opacity: 1; transform: translate3d(0, 0, 0); }
+    to   { opacity: 0; transform: translate3d(0, -16px, 0); }
   }
-  @keyframes fxFlipInFwd {
-    0%   { opacity: 0; transform: rotateY(52deg) translate3d(100px, 0, -80px) scale(0.87); }
-    72%  { opacity: 1; transform: rotateY(-4deg) translate3d(-6px, 0, 0) scale(1.01); }
-    100% { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
-  }
-  @keyframes fxFlipOutBwd {
-    0%   { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
-    100% { opacity: 0; transform: rotateY(46deg) translate3d(90px, 0, -80px) scale(0.87); }
-  }
-  @keyframes fxFlipInBwd {
-    0%   { opacity: 0; transform: rotateY(-52deg) translate3d(-100px, 0, -80px) scale(0.87); }
-    72%  { opacity: 1; transform: rotateY(4deg) translate3d(6px, 0, 0) scale(1.01); }
-    100% { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+  @keyframes fxRiseIn {
+    from { opacity: 0; transform: translate3d(0, 20px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
-  /* 4) CORTINA LASER NEON */
-  @keyframes fxCurtainOut {
-    0%   { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.95) translate3d(0, -14px, 0); }
+  @keyframes fxFadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
   }
-  @keyframes fxCurtainInFwd {
-    0%   { opacity: 0.2; clip-path: inset(0 100% 0 0); transform: translate3d(42px, 0, 0) scale(0.97); }
-    100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0) scale(1); }
-  }
-  @keyframes fxCurtainInBwd {
-    0%   { opacity: 0.2; clip-path: inset(0 0 0 100%); transform: translate3d(-42px, 0, 0) scale(0.97); }
-    100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0) scale(1); }
+  @keyframes fxFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
   }
 
-  /* 5) GIRO DINÂMICO (TILT + POP) */
-  @keyframes fxSpinOutFwd {
-    0%   { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
-    100% { opacity: 0; transform: rotateZ(-4.5deg) scale(0.84) translate3d(-90px, 28px, 0); }
-  }
-  @keyframes fxSpinInFwd {
-    0%   { opacity: 0; transform: rotateZ(4.5deg) scale(0.84) translate3d(90px, -28px, 0); }
-    70%  { opacity: 1; transform: rotateZ(-0.7deg) scale(1.02) translate3d(0, 0, 0); }
-    100% { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
-  }
-  @keyframes fxSpinOutBwd {
-    0%   { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
-    100% { opacity: 0; transform: rotateZ(4.5deg) scale(0.84) translate3d(90px, 28px, 0); }
-  }
-  @keyframes fxSpinInBwd {
-    0%   { opacity: 0; transform: rotateZ(-4.5deg) scale(0.84) translate3d(-90px, -28px, 0); }
-    70%  { opacity: 1; transform: rotateZ(0.7deg) scale(1.02) translate3d(0, 0, 0); }
-    100% { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
-  }
-
-  /* CLASSES DE SAÍDA E ENTRADA */
-  .fx-out-slide-fwd   { animation: fxSlideOutFwd 0.24s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
-  .fx-in-slide-fwd    { animation: fxSlideInFwd 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .fx-out-slide-bwd   { animation: fxSlideOutBwd 0.24s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
-  .fx-in-slide-bwd    { animation: fxSlideInBwd 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-slide-fwd { animation: fxSlideOutFwd 0.16s ease-in forwards; }
+  .fx-in-slide-fwd  { animation: fxSlideInFwd 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-slide-bwd { animation: fxSlideOutBwd 0.16s ease-in forwards; }
+  .fx-in-slide-bwd  { animation: fxSlideInBwd 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
   .fx-out-zoom-fwd,
-  .fx-out-zoom-bwd    { animation: fxZoomOut 0.23s ease-in forwards; }
+  .fx-out-zoom-bwd  { animation: fxZoomOut 0.16s ease-in forwards; }
   .fx-in-zoom-fwd,
-  .fx-in-zoom-bwd     { animation: fxZoomIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-in-zoom-bwd   { animation: fxZoomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-  .fx-out-flip-fwd    { animation: fxFlipOutFwd 0.25s ease-in forwards; }
-  .fx-in-flip-fwd     { animation: fxFlipInFwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .fx-out-flip-bwd    { animation: fxFlipOutBwd 0.25s ease-in forwards; }
-  .fx-in-flip-bwd     { animation: fxFlipInBwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-rise-fwd,
+  .fx-out-rise-bwd  { animation: fxRiseOut 0.16s ease-in forwards; }
+  .fx-in-rise-fwd,
+  .fx-in-rise-bwd   { animation: fxRiseIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-  .fx-out-curtain-fwd,
-  .fx-out-curtain-bwd { animation: fxCurtainOut 0.21s ease-in forwards; }
-  .fx-in-curtain-fwd  { animation: fxCurtainInFwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .fx-in-curtain-bwd  { animation: fxCurtainInBwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-fade-fwd,
+  .fx-out-fade-bwd  { animation: fxFadeOut 0.16s ease-in forwards; }
+  .fx-in-fade-fwd,
+  .fx-in-fade-bwd   { animation: fxFadeIn 0.32s ease-out both; }
 
-  .fx-out-spin-fwd    { animation: fxSpinOutFwd 0.24s ease-in forwards; }
-  .fx-in-spin-fwd     { animation: fxSpinInFwd 0.60s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .fx-out-spin-bwd    { animation: fxSpinOutBwd 0.24s ease-in forwards; }
-  .fx-in-spin-bwd     { animation: fxSpinInBwd 0.60s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-  /* CASCATA ELÁSTICA CHAMATIVA NOS CARDS E COLUNAS */
-  @keyframes fxStaggerPop {
-    0%   { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.91); }
-    72%  { opacity: 1; transform: translate3d(0, -5px, 0) scale(1.018); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  }
-
-  .stagger-on .column,
-  .stagger-on .detail-cards-grid .card {
-    animation: fxStaggerPop 0.50s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--stagger-i, 0) * 55ms);
-  }
-
-  /* PULSO NEON NO PAINEL DETALHADO */
-  @keyframes stageGlowPulse {
-    0%   { box-shadow: 0 0 42px rgba(82, 214, 232, 0.48), inset 0 4px 28px rgba(255, 255, 255, 0.14); }
-    100% { box-shadow: 0 0 0 transparent, inset 0 0 0 transparent; }
-  }
-
-  .stagger-on .detail-stage {
-    animation: stageGlowPulse 0.95s ease-out;
-  }
-
-  @keyframes summaryReveal {
-    0%   { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.97); }
-    70%  { opacity: 1; transform: translate3d(0, 2px, 0) scale(1.008); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  }
-
-  .summary-enter {
-    animation: summaryReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* SLIDE DETALHADO EM TELA CHEIA */
-
+  /* SLIDE DETALHADO EM TELA CHEIA (CARDS ~15% MENORES — SEM CORTAR NA TV) */
   .detail-stage {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: clamp(12px, 1.3vh, 18px);
+    gap: clamp(9px, 1vh, 14px);
     background: var(--panel);
     border: 1px solid var(--line);
     border-top: 4px solid var(--stage-accent, var(--cyan));
-    border-radius: 16px;
-    padding: clamp(14px, 1.4vh, 22px) clamp(16px, 1.5vw, 26px);
+    border-radius: 15px;
+    padding: clamp(10px, 1.1vh, 16px) clamp(14px, 1.3vw, 22px);
   }
 
   .detail-stage-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding-bottom: clamp(10px, 1vh, 14px);
+    gap: 14px;
+    padding-bottom: clamp(7px, 0.8vh, 11px);
     border-bottom: 1px solid var(--line);
     flex: none;
     flex-wrap: wrap;
@@ -942,20 +787,20 @@
   .detail-stage-title-wrap {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 11px;
     min-width: 0;
   }
 
   .detail-stage-dot {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     flex: none;
   }
 
   .detail-stage-title {
     margin: 0;
-    font-size: clamp(22px, 1.9vw, 36px);
+    font-size: clamp(19px, 1.6vw, 30px);
     font-weight: 900;
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -964,37 +809,37 @@
 
   .detail-stage-sub {
     color: var(--muted);
-    font-size: clamp(13px, 0.95vw, 18px);
+    font-size: clamp(11.5px, 0.82vw, 15.5px);
     font-weight: 650;
-    margin-top: 3px;
+    margin-top: 2px;
   }
 
   .detail-stage-stats {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .stage-stat-pill {
-    padding: 8px 16px;
-    border-radius: 12px;
+    padding: 6px 13px;
+    border-radius: 11px;
     background: rgba(255, 255, 255, 0.065);
     border: 1px solid var(--line);
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 7px;
   }
 
   .stage-stat-pill strong {
-    font-size: clamp(22px, 1.8vw, 34px);
+    font-size: clamp(19px, 1.55vw, 29px);
     font-weight: 900;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
   .stage-stat-pill span {
-    font-size: clamp(11px, 0.8vw, 15px);
+    font-size: clamp(10px, 0.72vw, 13px);
     color: var(--muted);
     font-weight: 750;
     text-transform: uppercase;
@@ -1006,13 +851,17 @@
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(12px, 1.15vw, 20px);
+    gap: clamp(9px, 0.95vw, 15px);
     align-content: start;
-    overflow: hidden;
+    overflow-y: auto;
+    padding-right: 2px;
   }
 
+  .detail-cards-grid::-webkit-scrollbar { width: 4px; }
+  .detail-cards-grid::-webkit-scrollbar-thumb { background: #374f6e; border-radius: 10px; }
+
   .detail-cards-grid.grid-1 {
-    grid-template-columns: minmax(0, 820px);
+    grid-template-columns: minmax(0, 720px);
     justify-content: center;
   }
 
@@ -1021,64 +870,69 @@
   }
 
   .detail-cards-grid .card {
-    padding: clamp(15px, 1.3vw, 24px);
-    border-left-width: 6px;
-    border-radius: 14px;
+    padding: clamp(10px, 0.98vw, 17px);
+    border-left-width: 5px;
+    border-radius: 12px;
+  }
+
+  .detail-cards-grid .card-top {
+    margin-bottom: 5px;
   }
 
   .detail-cards-grid .oc-badge {
-    font-size: clamp(13px, 0.95vw, 18px);
-    padding: 4px 11px;
+    font-size: clamp(11px, 0.8vw, 15px);
+    padding: 3px 9px;
   }
 
   .detail-cards-grid .pill-tag {
-    font-size: clamp(12px, 0.86vw, 16px);
-    padding: 4px 11px;
+    font-size: clamp(10.5px, 0.74vw, 13.5px);
+    padding: 3px 9px;
   }
 
   .detail-cards-grid .client-name {
-    font-size: clamp(19px, 1.5vw, 28px);
-    margin: 4px 0 11px;
+    font-size: clamp(16px, 1.25vw, 23px);
+    margin: 2px 0 8px;
+    line-height: 1.18;
   }
 
   .detail-cards-grid .montador-row {
-    padding: 8px 13px;
-    margin-bottom: 10px;
+    padding: 6px 10px;
+    margin-bottom: 7px;
   }
 
   .detail-cards-grid .montador-label {
-    font-size: clamp(11px, 0.82vw, 15px);
+    font-size: clamp(9.5px, 0.7vw, 12.5px);
   }
 
   .detail-cards-grid .montador-name {
-    font-size: clamp(15px, 1.15vw, 22px);
+    font-size: clamp(13px, 0.98vw, 18.5px);
   }
 
   .detail-cards-grid .card-grid {
-    gap: 10px 14px;
-    padding-top: 10px;
+    gap: 6px 11px;
+    padding-top: 7px;
   }
 
   .detail-cards-grid .kv-label {
-    font-size: clamp(10.5px, 0.76vw, 14px);
+    font-size: clamp(9px, 0.65vw, 12px);
   }
 
   .detail-cards-grid .kv-val {
-    font-size: clamp(15px, 1.1vw, 21px);
+    font-size: clamp(12.5px, 0.94vw, 17.5px);
   }
 
   .detail-cards-grid .obs-box {
-    margin-top: 10px;
-    padding: 9px 12px;
-    font-size: clamp(13px, 0.96vw, 18px);
+    margin-top: 7px;
+    padding: 6px 10px;
+    font-size: clamp(11px, 0.82vw, 15px);
   }
 
   .detail-page-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding-top: 8px;
+    gap: 10px;
+    padding-top: 6px;
     border-top: 1px solid var(--line);
     flex: none;
   }
@@ -1101,7 +955,7 @@
   }
 
   .page-dot.active {
-    width: 28px;
+    width: 26px;
     background: var(--cyan);
   }
 
@@ -1116,29 +970,12 @@
     background: rgba(255, 255, 255, 0.05);
   }
 
-  .overview-more {
-    text-align: center;
-    padding: 8px 10px;
-    border-radius: 9px;
-    background: rgba(82, 214, 232, 0.1);
-    border: 1px dashed rgba(82, 214, 232, 0.38);
-    color: #9be8f5;
-    font-size: clamp(11px, 0.78vw, 14px);
-    font-weight: 800;
-    cursor: pointer;
-    flex: none;
-  }
-
-  .overview-more:hover {
-    background: rgba(82, 214, 232, 0.18);
-  }
-
   body.in-detail-slide .summary {
     display: none;
   }
 
   @media (max-width: 1200px) {
-    .detail-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: auto; }
+    .detail-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 720px) {
@@ -1281,7 +1118,6 @@
     background: rgba(13, 25, 43, 0.96);
     border: 1px solid rgba(82, 214, 232, 0.45);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(10px);
     max-width: min(560px, 95vw);
   }
 
@@ -1511,8 +1347,6 @@
   </nav>
 
   <div class="board-wrap" id="boardWrap">
-    <div class="fx-beam" id="fxBeam" aria-hidden="true"></div>
-    <div class="fx-burst" id="fxBurst" aria-hidden="true"></div>
     <main class="board" id="board"></main>
   </div>
 
@@ -1668,16 +1502,15 @@ const SLIDES = [
 const DURATION_OPTIONS_SEC = [5, 7, 10, 15, 20, 30];
 const DURATION_STORAGE_KEY = "cast_obras_slide_sec_v2";
 
-const FX_STORAGE_KEY = "cast_obras_fx_style_v2";
+const FX_STORAGE_KEY = "cast_obras_fx_style_v3";
 const FX_STYLES = [
-  { id: "auto",    label: "Variado" },
-  { id: "slide",   label: "Turbo" },
-  { id: "zoom",    label: "Zoom" },
-  { id: "flip",    label: "Giro 3D" },
-  { id: "curtain", label: "Laser" },
-  { id: "spin",    label: "Dinâmico" }
+  { id: "auto",  label: "Variado" },
+  { id: "slide", label: "Deslizar" },
+  { id: "zoom",  label: "Zoom" },
+  { id: "rise",  label: "Subir" },
+  { id: "fade",  label: "Suave" }
 ];
-const FX_CYCLE_ORDER = ["flip", "curtain", "slide", "zoom", "spin"];
+const FX_CYCLE_ORDER = ["slide", "zoom", "rise", "fade"];
 let fxStyle = localStorage.getItem(FX_STORAGE_KEY) || "auto";
 if (!FX_STYLES.some(f => f.id === fxStyle)) fxStyle = "auto";
 let fxAutoCursor = 0;
@@ -2293,9 +2126,8 @@ function getItemsPerDetailPage() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   if (w < 720) return 4;
-  if (w < 1200) return 6;
-  if (h < 760) return 6;
-  return 9; // 3 colunas x 3 linhas em tela 16:9 (43") sem precisar rolar
+  if (w < 1200 || h < 920) return 6; // 3 colunas x 2 linhas (sem cortar em TVs 720p/768p/900p)
+  return 9;                          // 3 colunas x 3 linhas em 1080p+ com cards compactos
 }
 
 function getSlideItems(slideObj) {
@@ -2412,10 +2244,8 @@ function renderPresentationTabs() {
 const ALL_FX_CLASSES = [
   "fx-out-slide-fwd", "fx-in-slide-fwd", "fx-out-slide-bwd", "fx-in-slide-bwd",
   "fx-out-zoom-fwd", "fx-in-zoom-fwd", "fx-out-zoom-bwd", "fx-in-zoom-bwd",
-  "fx-out-flip-fwd", "fx-in-flip-fwd", "fx-out-flip-bwd", "fx-in-flip-bwd",
-  "fx-out-curtain-fwd", "fx-in-curtain-fwd", "fx-out-curtain-bwd", "fx-in-curtain-bwd",
-  "fx-out-spin-fwd", "fx-in-spin-fwd", "fx-out-spin-bwd", "fx-in-spin-bwd",
-  "stagger-on"
+  "fx-out-rise-fwd", "fx-in-rise-fwd", "fx-out-rise-bwd", "fx-in-rise-bwd",
+  "fx-out-fade-fwd", "fx-in-fade-fwd", "fx-out-fade-bwd", "fx-in-fade-bwd"
 ];
 
 function clearBoardFxClasses() {
@@ -2432,29 +2262,6 @@ function pickActiveFxEffect() {
   return fxStyle;
 }
 
-function triggerCurtainBeam(accentColor, direction) {
-  const beam = document.getElementById("fxBeam");
-  if (!beam) return;
-  beam.classList.remove("sweep-fwd", "sweep-bwd");
-  beam.style.setProperty("--fx-accent", accentColor || "#52d6e8");
-  void beam.offsetWidth;
-  beam.classList.add(direction >= 0 ? "sweep-fwd" : "sweep-bwd");
-}
-
-function triggerImpactBurst(accentColor) {
-  const burst = document.getElementById("fxBurst");
-  if (!burst) return;
-  burst.classList.remove("pop");
-  burst.style.setProperty("--fx-accent", accentColor || "#52d6e8");
-  void burst.offsetWidth;
-  burst.classList.add("pop");
-}
-
-function getCurrentSlideAccentColor() {
-  const s = SLIDES[currentSlideIndex];
-  return s ? s.color : "#52d6e8";
-}
-
 function transitionToView(updateStateFn, direction = 1) {
   const board = document.getElementById("board");
   if (!board) {
@@ -2469,7 +2276,6 @@ function transitionToView(updateStateFn, direction = 1) {
 
   const effect = pickActiveFxEffect();
   const dirKey = direction >= 0 ? "fwd" : "bwd";
-  const wasDetail = document.body.classList.contains("in-detail-slide");
 
   clearBoardFxClasses();
   void board.offsetWidth;
@@ -2486,32 +2292,15 @@ function transitionToView(updateStateFn, direction = 1) {
       btn.classList.toggle("active", btn.dataset.filter === activeFilter);
     });
 
-    const isNowDetail = document.body.classList.contains("in-detail-slide");
-    if (wasDetail && !isNowDetail) {
-      const summary = document.getElementById("summary");
-      if (summary) {
-        summary.classList.remove("summary-enter");
-        void summary.offsetWidth;
-        summary.classList.add("summary-enter");
-      }
-    }
-
-    const accent = getCurrentSlideAccentColor();
-    if (effect === "curtain" || effect === "slide") {
-      triggerCurtainBeam(accent, direction);
-    } else {
-      triggerImpactBurst(accent);
-    }
-
     clearBoardFxClasses();
     void board.offsetWidth;
-    board.classList.add(`fx-in-${effect}-${dirKey}`, "stagger-on");
+    board.classList.add(`fx-in-${effect}-${dirKey}`);
 
     transitionCleanupTimer = setTimeout(() => {
       if (token !== transitionToken) return;
       clearBoardFxClasses();
-    }, 1150);
-  }, 235);
+    }, 360);
+  }, 160);
 }
 
 function renderOverviewBoard() {
