@@ -372,6 +372,75 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    position: relative;
+    perspective: 1150px;
+    overflow: hidden;
+  }
+
+  /* FEIXE LASER NEON DA TRANSIÇÃO */
+  .fx-beam {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 36%;
+    pointer-events: none;
+    z-index: 45;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--fx-accent, #52d6e8) 44%,
+      rgba(255, 255, 255, 0.92) 50%,
+      var(--fx-accent, #52d6e8) 56%,
+      transparent 100%
+    );
+    transform: translate3d(-140%, 0, 0) skewX(-14deg);
+    will-change: transform, opacity;
+  }
+
+  .fx-beam.sweep-fwd {
+    animation: fxBeamFwd 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .fx-beam.sweep-bwd {
+    animation: fxBeamBwd 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes fxBeamFwd {
+    0%   { opacity: 0; transform: translate3d(-135%, 0, 0) skewX(-14deg); }
+    18%  { opacity: 0.72; }
+    72%  { opacity: 0.55; }
+    100% { opacity: 0; transform: translate3d(310%, 0, 0) skewX(-14deg); }
+  }
+
+  @keyframes fxBeamBwd {
+    0%   { opacity: 0; transform: translate3d(310%, 0, 0) skewX(14deg); }
+    18%  { opacity: 0.72; }
+    72%  { opacity: 0.55; }
+    100% { opacity: 0; transform: translate3d(-135%, 0, 0) skewX(14deg); }
+  }
+
+  /* ONDA RADIAL LUMINOSA DE IMPACTO */
+  .fx-burst {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 44;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 45%, var(--fx-accent, #52d6e8) 0%, transparent 66%);
+    transform: scale(0.4);
+    will-change: transform, opacity;
+  }
+
+  .fx-burst.pop {
+    animation: fxBurstPop 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes fxBurstPop {
+    0%   { opacity: 0.45; transform: scale(0.35); }
+    45%  { opacity: 0.24; transform: scale(1.18); }
+    100% { opacity: 0; transform: scale(1.55); }
   }
 
   .board {
@@ -455,7 +524,6 @@
     flex-direction: column;
     gap: clamp(9px, 0.95vh, 14px);
     padding-right: 4px;
-    scroll-behavior: smooth;
   }
 
   .board.cols-1 .cards {
@@ -600,38 +668,481 @@
     line-height: 1.5;
   }
 
-  /* CAROUSEL TV INDICATOR */
-  .tv-slide-bar {
-    display: none;
+  /* APRESENTAÇÃO INTERATIVA TV (6 SLIDES + PAGINAÇÃO SUAVE) */
+  .pres-bar {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 8px 14px;
-    border-radius: 10px;
-    background: rgba(16, 29, 48, 0.92);
-    border: 1px solid rgba(82, 214, 232, 0.3);
+    border-radius: 12px;
+    background: rgba(15, 28, 47, 0.94);
+    border: 1px solid rgba(82, 214, 232, 0.28);
+    position: relative;
+    overflow: hidden;
     flex: none;
+    flex-wrap: wrap;
   }
 
-  .tv-slide-bar.show { display: flex; }
-  .slide-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pres-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--blue), var(--green));
+    transition: width 0.25s linear;
+  }
+
+  .slide-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
 
   .slide-tab {
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.045);
     color: var(--muted);
-    padding: 6px 13px;
+    padding: 6px 12px;
     border-radius: 99px;
     font: inherit;
-    font-size: clamp(11px, 0.82vw, 15px);
+    font-size: clamp(11px, 0.8vw, 15px);
     font-weight: 800;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .slide-tab:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
   }
 
   .slide-tab.active {
     background: rgba(82, 214, 232, 0.2);
-    border-color: var(--cyan);
+    border-color: var(--slide-color, var(--cyan));
     color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.22);
+  }
+
+  .slide-tab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .slide-tab-count {
+    font-size: clamp(10px, 0.72vw, 13px);
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.11);
+    color: #e6effa;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pres-nav {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+  }
+
+  .pres-countdown {
+    color: #cfe0f5;
+    font-size: clamp(11px, 0.78vw, 14px);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    min-width: 112px;
+    text-align: right;
+  }
+
+  /* EFEITOS CHAMATIVOS DE TRANSIÇÃO DE TELA (GPU-ACELERADOS PARA SMART TV) */
+  .board {
+    will-change: transform, opacity;
+    transform-origin: center center;
+    transform-style: preserve-3d;
+  }
+
+  /* 1) DESLIZAR TURBO (COM INCLINAÇÃO E REBOTE ELÁSTICO) */
+  @keyframes fxSlideOutFwd {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
+    100% { opacity: 0; transform: translate3d(-180px, 0, 0) scale(0.91) skewX(-5deg); }
+  }
+  @keyframes fxSlideInFwd {
+    0%   { opacity: 0; transform: translate3d(200px, 0, 0) scale(0.91) skewX(5deg); }
+    68%  { opacity: 1; transform: translate3d(-14px, 0, 0) scale(1.015) skewX(-0.8deg); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
+  }
+  @keyframes fxSlideOutBwd {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
+    100% { opacity: 0; transform: translate3d(180px, 0, 0) scale(0.91) skewX(5deg); }
+  }
+  @keyframes fxSlideInBwd {
+    0%   { opacity: 0; transform: translate3d(-200px, 0, 0) scale(0.91) skewX(-5deg); }
+    68%  { opacity: 1; transform: translate3d(14px, 0, 0) scale(1.015) skewX(0.8deg); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) skewX(0deg); }
+  }
+
+  /* 2) ZOOM IMPACTO CINEMA */
+  @keyframes fxZoomOut {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.80); }
+  }
+  @keyframes fxZoomIn {
+    0%   { opacity: 0; transform: scale(1.16); }
+    65%  { opacity: 1; transform: scale(0.985); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* 3) GIRO 3D EM PERSPECTIVA */
+  @keyframes fxFlipOutFwd {
+    0%   { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: rotateY(-46deg) translate3d(-90px, 0, -80px) scale(0.87); }
+  }
+  @keyframes fxFlipInFwd {
+    0%   { opacity: 0; transform: rotateY(52deg) translate3d(100px, 0, -80px) scale(0.87); }
+    72%  { opacity: 1; transform: rotateY(-4deg) translate3d(-6px, 0, 0) scale(1.01); }
+    100% { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes fxFlipOutBwd {
+    0%   { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: rotateY(46deg) translate3d(90px, 0, -80px) scale(0.87); }
+  }
+  @keyframes fxFlipInBwd {
+    0%   { opacity: 0; transform: rotateY(-52deg) translate3d(-100px, 0, -80px) scale(0.87); }
+    72%  { opacity: 1; transform: rotateY(4deg) translate3d(6px, 0, 0) scale(1.01); }
+    100% { opacity: 1; transform: rotateY(0deg) translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* 4) CORTINA LASER NEON */
+  @keyframes fxCurtainOut {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.95) translate3d(0, -14px, 0); }
+  }
+  @keyframes fxCurtainInFwd {
+    0%   { opacity: 0.2; clip-path: inset(0 100% 0 0); transform: translate3d(42px, 0, 0) scale(0.97); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes fxCurtainInBwd {
+    0%   { opacity: 0.2; clip-path: inset(0 0 0 100%); transform: translate3d(-42px, 0, 0) scale(0.97); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* 5) GIRO DINÂMICO (TILT + POP) */
+  @keyframes fxSpinOutFwd {
+    0%   { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
+    100% { opacity: 0; transform: rotateZ(-4.5deg) scale(0.84) translate3d(-90px, 28px, 0); }
+  }
+  @keyframes fxSpinInFwd {
+    0%   { opacity: 0; transform: rotateZ(4.5deg) scale(0.84) translate3d(90px, -28px, 0); }
+    70%  { opacity: 1; transform: rotateZ(-0.7deg) scale(1.02) translate3d(0, 0, 0); }
+    100% { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
+  }
+  @keyframes fxSpinOutBwd {
+    0%   { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
+    100% { opacity: 0; transform: rotateZ(4.5deg) scale(0.84) translate3d(90px, 28px, 0); }
+  }
+  @keyframes fxSpinInBwd {
+    0%   { opacity: 0; transform: rotateZ(-4.5deg) scale(0.84) translate3d(-90px, -28px, 0); }
+    70%  { opacity: 1; transform: rotateZ(0.7deg) scale(1.02) translate3d(0, 0, 0); }
+    100% { opacity: 1; transform: rotateZ(0deg) scale(1) translate3d(0, 0, 0); }
+  }
+
+  /* CLASSES DE SAÍDA E ENTRADA */
+  .fx-out-slide-fwd   { animation: fxSlideOutFwd 0.24s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+  .fx-in-slide-fwd    { animation: fxSlideInFwd 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-slide-bwd   { animation: fxSlideOutBwd 0.24s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+  .fx-in-slide-bwd    { animation: fxSlideInBwd 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .fx-out-zoom-fwd,
+  .fx-out-zoom-bwd    { animation: fxZoomOut 0.23s ease-in forwards; }
+  .fx-in-zoom-fwd,
+  .fx-in-zoom-bwd     { animation: fxZoomIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .fx-out-flip-fwd    { animation: fxFlipOutFwd 0.25s ease-in forwards; }
+  .fx-in-flip-fwd     { animation: fxFlipInFwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-flip-bwd    { animation: fxFlipOutBwd 0.25s ease-in forwards; }
+  .fx-in-flip-bwd     { animation: fxFlipInBwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .fx-out-curtain-fwd,
+  .fx-out-curtain-bwd { animation: fxCurtainOut 0.21s ease-in forwards; }
+  .fx-in-curtain-fwd  { animation: fxCurtainInFwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-in-curtain-bwd  { animation: fxCurtainInBwd 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .fx-out-spin-fwd    { animation: fxSpinOutFwd 0.24s ease-in forwards; }
+  .fx-in-spin-fwd     { animation: fxSpinInFwd 0.60s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fx-out-spin-bwd    { animation: fxSpinOutBwd 0.24s ease-in forwards; }
+  .fx-in-spin-bwd     { animation: fxSpinInBwd 0.60s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* CASCATA ELÁSTICA CHAMATIVA NOS CARDS E COLUNAS */
+  @keyframes fxStaggerPop {
+    0%   { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.91); }
+    72%  { opacity: 1; transform: translate3d(0, -5px, 0) scale(1.018); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .stagger-on .column,
+  .stagger-on .detail-cards-grid .card {
+    animation: fxStaggerPop 0.50s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--stagger-i, 0) * 55ms);
+  }
+
+  /* PULSO NEON NO PAINEL DETALHADO */
+  @keyframes stageGlowPulse {
+    0%   { box-shadow: 0 0 42px rgba(82, 214, 232, 0.48), inset 0 4px 28px rgba(255, 255, 255, 0.14); }
+    100% { box-shadow: 0 0 0 transparent, inset 0 0 0 transparent; }
+  }
+
+  .stagger-on .detail-stage {
+    animation: stageGlowPulse 0.95s ease-out;
+  }
+
+  @keyframes summaryReveal {
+    0%   { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.97); }
+    70%  { opacity: 1; transform: translate3d(0, 2px, 0) scale(1.008); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .summary-enter {
+    animation: summaryReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* SLIDE DETALHADO EM TELA CHEIA */
+
+  .detail-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.3vh, 18px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--stage-accent, var(--cyan));
+    border-radius: 16px;
+    padding: clamp(14px, 1.4vh, 22px) clamp(16px, 1.5vw, 26px);
+  }
+
+  .detail-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: clamp(10px, 1vh, 14px);
+    border-bottom: 1px solid var(--line);
+    flex: none;
+    flex-wrap: wrap;
+  }
+
+  .detail-stage-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .detail-stage-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .detail-stage-title {
+    margin: 0;
+    font-size: clamp(22px, 1.9vw, 36px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    color: #ffffff;
+  }
+
+  .detail-stage-sub {
+    color: var(--muted);
+    font-size: clamp(13px, 0.95vw, 18px);
+    font-weight: 650;
+    margin-top: 3px;
+  }
+
+  .detail-stage-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stage-stat-pill {
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.065);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .stage-stat-pill strong {
+    font-size: clamp(22px, 1.8vw, 34px);
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-stat-pill span {
+    font-size: clamp(11px, 0.8vw, 15px);
+    color: var(--muted);
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .detail-cards-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.15vw, 20px);
+    align-content: start;
+    overflow: hidden;
+  }
+
+  .detail-cards-grid.grid-1 {
+    grid-template-columns: minmax(0, 820px);
+    justify-content: center;
+  }
+
+  .detail-cards-grid.grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-cards-grid .card {
+    padding: clamp(15px, 1.3vw, 24px);
+    border-left-width: 6px;
+    border-radius: 14px;
+  }
+
+  .detail-cards-grid .oc-badge {
+    font-size: clamp(13px, 0.95vw, 18px);
+    padding: 4px 11px;
+  }
+
+  .detail-cards-grid .pill-tag {
+    font-size: clamp(12px, 0.86vw, 16px);
+    padding: 4px 11px;
+  }
+
+  .detail-cards-grid .client-name {
+    font-size: clamp(19px, 1.5vw, 28px);
+    margin: 4px 0 11px;
+  }
+
+  .detail-cards-grid .montador-row {
+    padding: 8px 13px;
+    margin-bottom: 10px;
+  }
+
+  .detail-cards-grid .montador-label {
+    font-size: clamp(11px, 0.82vw, 15px);
+  }
+
+  .detail-cards-grid .montador-name {
+    font-size: clamp(15px, 1.15vw, 22px);
+  }
+
+  .detail-cards-grid .card-grid {
+    gap: 10px 14px;
+    padding-top: 10px;
+  }
+
+  .detail-cards-grid .kv-label {
+    font-size: clamp(10.5px, 0.76vw, 14px);
+  }
+
+  .detail-cards-grid .kv-val {
+    font-size: clamp(15px, 1.1vw, 21px);
+  }
+
+  .detail-cards-grid .obs-box {
+    margin-top: 10px;
+    padding: 9px 12px;
+    font-size: clamp(13px, 0.96vw, 18px);
+  }
+
+  .detail-page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    flex: none;
+  }
+
+  .page-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .page-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+
+  .page-dot.active {
+    width: 28px;
+    background: var(--cyan);
+  }
+
+  /* Na Visão Geral, cabeçalho da coluna é clicável para ir direto ao slide detalhado */
+  .column-head.clickable {
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.16s ease;
+  }
+
+  .column-head.clickable:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .overview-more {
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(82, 214, 232, 0.1);
+    border: 1px dashed rgba(82, 214, 232, 0.38);
+    color: #9be8f5;
+    font-size: clamp(11px, 0.78vw, 14px);
+    font-weight: 800;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .overview-more:hover {
+    background: rgba(82, 214, 232, 0.18);
+  }
+
+  body.in-detail-slide .summary {
+    display: none;
+  }
+
+  @media (max-width: 1200px) {
+    .detail-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: auto; }
+  }
+
+  @media (max-width: 720px) {
+    .detail-cards-grid, .detail-cards-grid.grid-2 { grid-template-columns: 1fr; }
   }
 
   /* FOOTER */
@@ -929,7 +1440,7 @@
   }
 </style>
 </head>
-<body>
+<body class="tv-clean">
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -943,9 +1454,11 @@
     <div class="right-head">
       <div class="controls">
         <div class="btn-group">
-          <button class="ctrl-btn" id="viewModeBtn" type="button" onclick="toggleViewMode()">📺 Modo TV 3 Etapas</button>
+          <button class="ctrl-btn active" id="viewModeBtn" type="button" onclick="togglePresentationMode()">🎬 Apresentação TV</button>
           <button class="ctrl-btn" id="playPauseBtn" type="button" onclick="toggleRotation()">⏸ Pausar</button>
-          <button class="ctrl-btn" id="cleanModeBtn" type="button" onclick="toggleCleanMode()">✨ Modo TV limpo</button>
+          <button class="ctrl-btn" id="speedBtn" type="button" onclick="cycleSlideDuration()" title="Alterar tempo de cada tela">⏱ 7s</button>
+          <button class="ctrl-btn" id="fxBtn" type="button" onclick="cycleTransitionEffect()" title="Escolher efeito de transição entre telas">🎞 Variado</button>
+          <button class="ctrl-btn" id="cleanModeBtn" type="button" onclick="toggleCleanMode()">🔎 Filtros</button>
           <button class="ctrl-btn" type="button" onclick="refreshData()">↻ Atualizar</button>
           <button class="ctrl-btn" type="button" onclick="toggleFullscreen()">⛶ Tela cheia</button>
           <button class="ctrl-btn" id="musicToggleBtn" type="button" onclick="toggleMusicDock()">🎵 Rádio Gospel</button>
@@ -987,17 +1500,19 @@
     </select>
   </section>
 
-  <div class="tv-slide-bar" id="tvSlideBar">
-    <div class="slide-tabs">
-      <button class="slide-tab active" data-slide="0" onclick="jumpSlide(0)">1. Planejados no Galpão</button>
-      <button class="slide-tab" data-slide="1" onclick="jumpSlide(1)">2. Entregues Aguardando Montagens</button>
-      <button class="slide-tab" data-slide="2" onclick="jumpSlide(2)">3. Montagens em Andamento (Matriz • Select • Filial)</button>
+  <nav class="pres-bar" id="presBar" aria-label="Navegação da apresentação">
+    <div class="slide-tabs" id="slideTabs"></div>
+    <div class="pres-nav">
+      <button class="ctrl-btn" type="button" onclick="stepSlide(-1)" title="Tela anterior (Seta esquerda)">◀</button>
+      <span class="pres-countdown" id="slideCountdown">Próxima em 7s</span>
+      <button class="ctrl-btn" type="button" onclick="stepSlide(1)" title="Próxima tela (Seta direita)">▶</button>
     </div>
-    <span style="color:var(--muted);font-size:13px;font-weight:700" id="slideCountdown">Próxima etapa em 15 s</span>
-  </div>
+    <div class="pres-progress" id="presProgress"></div>
+  </nav>
 
-  <div class="board-wrap">
-
+  <div class="board-wrap" id="boardWrap">
+    <div class="fx-beam" id="fxBeam" aria-hidden="true"></div>
+    <div class="fx-burst" id="fxBurst" aria-hidden="true"></div>
     <main class="board" id="board"></main>
   </div>
 
@@ -1008,7 +1523,7 @@
       <span>Entregues Aguardando Montagem</span><span class="sep">›</span>
       <span>Montagens em Andamento (Matriz / Select / Filial)</span>
     </div>
-    <div class="tag">ATUALIZAÇÃO AUTOMÁTICA 20s • CLIQUE NO CARD PARA DETALHES</div>
+    <div class="tag">APRESENTAÇÃO AUTOMÁTICA • SETAS ◀ ▶ TROCAM DE TELA • ESPAÇO PAUSA • SYNC 20s</div>
   </footer>
 </div>
 
@@ -1141,17 +1656,48 @@ const FALLBACK_OBRAS = [
   { uid:"fb_24", seq:24, stage:"montagem_filial", cliente:"BRUNO FERNANDES / SÓ A JOY", contrato:"74201", loja:"FILIAL", recebimento:"13-11", entrega:"24-11", inicioMontagem:"", montador:"MARCIEL", projetista:"", previsaoTermino:"", vl:"348", obs:"PAULO VAI CONVERSAR COM O MONTADOR", liberacao:"", sper:"" }
 ];
 
+const SLIDES = [
+  { id: "overview",        label: "Visão Geral",      color: "#52d6e8", type: "overview" },
+  { id: "galpao",          label: "Galpão",           color: "#52d6e8", type: "detail", bucketId: "galpao" },
+  { id: "aguardando",      label: "Aguard. Montagem", color: "#ffc857", type: "detail", bucketId: "aguardando" },
+  { id: "montagem_matriz", label: "Matriz",           color: "#6d9eff", type: "detail", bucketId: "montagem_matriz" },
+  { id: "montagem_select", label: "Select",           color: "#b59cff", type: "detail", bucketId: "montagem_select" },
+  { id: "montagem_filial", label: "Filial",           color: "#4fd1a1", type: "detail", bucketId: "montagem_filial" }
+];
+
+const DURATION_OPTIONS_SEC = [5, 7, 10, 15, 20, 30];
+const DURATION_STORAGE_KEY = "cast_obras_slide_sec_v2";
+
+const FX_STORAGE_KEY = "cast_obras_fx_style_v2";
+const FX_STYLES = [
+  { id: "auto",    label: "Variado" },
+  { id: "slide",   label: "Turbo" },
+  { id: "zoom",    label: "Zoom" },
+  { id: "flip",    label: "Giro 3D" },
+  { id: "curtain", label: "Laser" },
+  { id: "spin",    label: "Dinâmico" }
+];
+const FX_CYCLE_ORDER = ["flip", "curtain", "slide", "zoom", "spin"];
+let fxStyle = localStorage.getItem(FX_STORAGE_KEY) || "auto";
+if (!FX_STYLES.some(f => f.id === fxStyle)) fxStyle = "auto";
+let fxAutoCursor = 0;
+let transitionToken = 0;
+let transitionExitTimer = null;
+let transitionCleanupTimer = null;
+
 let obras = FALLBACK_OBRAS.slice();
 let activeFilter = "all";
 let searchQuery = "";
 let sortMode = "sheet";
-let viewMode = "kanban";
-let carouselSlide = 0;
+let presentationMode = true;   // true = alterna Visão Geral -> Galpão -> Aguardando -> Matriz -> Select -> Filial
+let currentSlideIndex = 0;     // 0..5
+let currentDetailPage = 0;     // paginação automática dentro de cada slide detalhado (sem rolagem!)
 let isRotating = true;
 let slideElapsed = 0;
+let slideDurationSec = Number(localStorage.getItem(DURATION_STORAGE_KEY) || "7");
+if (!DURATION_OPTIONS_SEC.includes(slideDurationSec)) slideDurationSec = 7;
 let lastDiagText = "Aguardando primeira sincronização...";
 
-const SLIDE_DURATION_MS = 15000;
 const TICK_MS = 250;
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -1743,12 +2289,22 @@ function renderSummary() {
   `;
 }
 
-function getVisibleBuckets() {
-  if (viewMode === "carousel") {
-    if (carouselSlide === 0) return [BUCKET_MAP.galpao];
-    if (carouselSlide === 1) return [BUCKET_MAP.aguardando];
-    return [BUCKET_MAP.montagem_matriz, BUCKET_MAP.montagem_select, BUCKET_MAP.montagem_filial];
-  }
+function getItemsPerDetailPage() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (w < 720) return 4;
+  if (w < 1200) return 6;
+  if (h < 760) return 6;
+  return 9; // 3 colunas x 3 linhas em tela 16:9 (43") sem precisar rolar
+}
+
+function getSlideItems(slideObj) {
+  const filtered = getFilteredObras();
+  if (slideObj.type === "overview") return filtered;
+  return filtered.filter(o => o.stage === slideObj.bucketId);
+}
+
+function getVisibleBucketsForOverview() {
   if (activeFilter === "all") return BUCKETS;
   if (activeFilter === "montagem_all") {
     return [BUCKET_MAP.montagem_matriz, BUCKET_MAP.montagem_select, BUCKET_MAP.montagem_filial];
@@ -1764,7 +2320,7 @@ function lojaPillClass(loja) {
   return "pill-amber";
 }
 
-function renderCardHtml(item, bucket) {
+function renderCardHtml(item, bucket, staggerIdx = 0) {
   const isGalpao = item.stage === "galpao";
   const isMontagem = item.stage.startsWith("montagem_");
 
@@ -1823,7 +2379,7 @@ function renderCardHtml(item, bucket) {
   const obsHtml = item.obs ? `<div class="obs-box">⚠ ${escapeHtml(item.obs)}</div>` : "";
 
   return `
-    <article class="card" style="--accent:${bucket.color}" data-uid="${escapeHtml(item.uid)}" onclick="openDetailModal(this.dataset.uid)">
+    <article class="card" style="--accent:${bucket.color};--stagger-i:${staggerIdx}" data-uid="${escapeHtml(item.uid)}" onclick="openDetailModal(this.dataset.uid)">
       <div class="card-top">
         <span class="oc-badge">${escapeHtml(item.contrato ? "CONT. " + item.contrato : "#" + item.seq)}</span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${rightBadges}</div>
@@ -1835,30 +2391,153 @@ function renderCardHtml(item, bucket) {
     </article>`;
 }
 
-function renderBoard() {
+function renderPresentationTabs() {
+  const tabsEl = document.getElementById("slideTabs");
+  if (!tabsEl) return;
+
+  tabsEl.innerHTML = SLIDES.map((s, idx) => {
+    const count = s.type === "overview"
+      ? obras.length
+      : obras.filter(o => o.stage === s.bucketId).length;
+    const isActive = presentationMode && idx === currentSlideIndex;
+    return `
+      <button class="slide-tab ${isActive ? "active" : ""}" style="--slide-color:${s.color}" type="button" onclick="jumpSlide(${idx})">
+        <span class="slide-tab-dot" style="background:${s.color}"></span>
+        <span>${escapeHtml(s.label)}</span>
+        <span class="slide-tab-count">${count}</span>
+      </button>`;
+  }).join("");
+}
+
+const ALL_FX_CLASSES = [
+  "fx-out-slide-fwd", "fx-in-slide-fwd", "fx-out-slide-bwd", "fx-in-slide-bwd",
+  "fx-out-zoom-fwd", "fx-in-zoom-fwd", "fx-out-zoom-bwd", "fx-in-zoom-bwd",
+  "fx-out-flip-fwd", "fx-in-flip-fwd", "fx-out-flip-bwd", "fx-in-flip-bwd",
+  "fx-out-curtain-fwd", "fx-in-curtain-fwd", "fx-out-curtain-bwd", "fx-in-curtain-bwd",
+  "fx-out-spin-fwd", "fx-in-spin-fwd", "fx-out-spin-bwd", "fx-in-spin-bwd",
+  "stagger-on"
+];
+
+function clearBoardFxClasses() {
   const board = document.getElementById("board");
-  const visibleBuckets = getVisibleBuckets();
+  if (board) board.classList.remove(...ALL_FX_CLASSES);
+}
+
+function pickActiveFxEffect() {
+  if (fxStyle === "auto") {
+    const chosen = FX_CYCLE_ORDER[fxAutoCursor % FX_CYCLE_ORDER.length];
+    fxAutoCursor = (fxAutoCursor + 1) % FX_CYCLE_ORDER.length;
+    return chosen;
+  }
+  return fxStyle;
+}
+
+function triggerCurtainBeam(accentColor, direction) {
+  const beam = document.getElementById("fxBeam");
+  if (!beam) return;
+  beam.classList.remove("sweep-fwd", "sweep-bwd");
+  beam.style.setProperty("--fx-accent", accentColor || "#52d6e8");
+  void beam.offsetWidth;
+  beam.classList.add(direction >= 0 ? "sweep-fwd" : "sweep-bwd");
+}
+
+function triggerImpactBurst(accentColor) {
+  const burst = document.getElementById("fxBurst");
+  if (!burst) return;
+  burst.classList.remove("pop");
+  burst.style.setProperty("--fx-accent", accentColor || "#52d6e8");
+  void burst.offsetWidth;
+  burst.classList.add("pop");
+}
+
+function getCurrentSlideAccentColor() {
+  const s = SLIDES[currentSlideIndex];
+  return s ? s.color : "#52d6e8";
+}
+
+function transitionToView(updateStateFn, direction = 1) {
+  const board = document.getElementById("board");
+  if (!board) {
+    updateStateFn();
+    renderAll();
+    return;
+  }
+
+  const token = ++transitionToken;
+  clearTimeout(transitionExitTimer);
+  clearTimeout(transitionCleanupTimer);
+
+  const effect = pickActiveFxEffect();
+  const dirKey = direction >= 0 ? "fwd" : "bwd";
+  const wasDetail = document.body.classList.contains("in-detail-slide");
+
+  clearBoardFxClasses();
+  void board.offsetWidth;
+  board.classList.add(`fx-out-${effect}-${dirKey}`);
+
+  transitionExitTimer = setTimeout(() => {
+    if (token !== transitionToken) return;
+
+    updateStateFn();
+    renderSummary();
+    renderBoard();
+    updatePresentationUI();
+    document.querySelectorAll("#filterChips .chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+    });
+
+    const isNowDetail = document.body.classList.contains("in-detail-slide");
+    if (wasDetail && !isNowDetail) {
+      const summary = document.getElementById("summary");
+      if (summary) {
+        summary.classList.remove("summary-enter");
+        void summary.offsetWidth;
+        summary.classList.add("summary-enter");
+      }
+    }
+
+    const accent = getCurrentSlideAccentColor();
+    if (effect === "curtain" || effect === "slide") {
+      triggerCurtainBeam(accent, direction);
+    } else {
+      triggerImpactBurst(accent);
+    }
+
+    clearBoardFxClasses();
+    void board.offsetWidth;
+    board.classList.add(`fx-in-${effect}-${dirKey}`, "stagger-on");
+
+    transitionCleanupTimer = setTimeout(() => {
+      if (token !== transitionToken) return;
+      clearBoardFxClasses();
+    }, 1150);
+  }, 235);
+}
+
+function renderOverviewBoard() {
+  document.body.classList.remove("in-detail-slide");
+  const board = document.getElementById("board");
+  const visibleBuckets = getVisibleBucketsForOverview();
 
   board.classList.remove("cols-1", "cols-3");
   if (visibleBuckets.length === 1) board.classList.add("cols-1");
   else if (visibleBuckets.length === 3) board.classList.add("cols-3");
 
-
   const filtered = getFilteredObras();
 
-  board.innerHTML = visibleBuckets.map(bucket => {
+  board.innerHTML = visibleBuckets.map((bucket, colIdx) => {
     const items = filtered.filter(o => o.stage === bucket.id);
     const colVL = sumVL(items);
     const cardsHtml = items.length
-      ? items.map(item => renderCardHtml(item, bucket)).join("")
+      ? items.map((item, idx) => renderCardHtml(item, bucket, idx)).join("")
       : `<div class="empty">Nenhuma obra nesta etapa.</div>`;
 
     const displayTitle = bucket.group === 3 ? `Montagens • ${bucket.short}` : bucket.title;
     const subText = colVL > 0 ? `${bucket.sub} • ${colVL.toLocaleString("pt-BR")} VL` : bucket.sub;
 
     return `
-      <section class="column">
-        <div class="column-head">
+      <section class="column" style="--stagger-i:${colIdx}">
+        <div class="column-head clickable" onclick="openBucketSlide('${bucket.id}')" title="Clique para ver ${escapeHtml(displayTitle)} em tela cheia">
           <div class="column-title-wrap">
             <span class="column-dot" style="background:${bucket.color};box-shadow:0 0 10px ${bucket.color}88"></span>
             <div style="min-width:0">
@@ -1868,24 +2547,172 @@ function renderBoard() {
           </div>
           <span class="count" style="color:${bucket.color}">${items.length}</span>
         </div>
-        <div class="cards" data-auto-scroll="true">${cardsHtml}</div>
+        <div class="cards">${cardsHtml}</div>
       </section>`;
   }).join("");
+}
+
+function renderDetailSlide(slideObj) {
+  document.body.classList.add("in-detail-slide");
+  const board = document.getElementById("board");
+  board.classList.remove("cols-3");
+  board.classList.add("cols-1");
+
+  const bucket = BUCKET_MAP[slideObj.bucketId];
+  const allItems = getSlideItems(slideObj);
+  const totalVL = sumVL(allItems);
+
+  const perPage = getItemsPerDetailPage();
+  const totalPages = Math.max(1, Math.ceil(allItems.length / perPage));
+  if (currentDetailPage >= totalPages) currentDetailPage = 0;
+
+  const start = currentDetailPage * perPage;
+  const pageItems = allItems.slice(start, start + perPage);
+
+  const fullTitle = bucket.group === 3
+    ? `Montagens em Andamento • ${bucket.short}`
+    : bucket.title;
+
+  let gridClass = "";
+  if (pageItems.length === 1) gridClass = "grid-1";
+  else if (pageItems.length === 2 || pageItems.length === 4) gridClass = "grid-2";
+
+  const cardsHtml = pageItems.length
+    ? pageItems.map((item, idx) => renderCardHtml(item, bucket, idx)).join("")
+    : `<div class="empty" style="grid-column:1/-1;padding:60px 20px;font-size:20px">Nenhuma obra nesta etapa no momento.</div>`;
+
+  const pageBarHtml = totalPages > 1 ? `
+    <div class="detail-page-bar">
+      <span style="color:var(--muted);font-weight:750;font-size:14px">
+        Exibindo ${start + 1}–${Math.min(start + perPage, allItems.length)} de ${allItems.length} obras • Página ${currentDetailPage + 1} de ${totalPages}
+      </span>
+      <div class="page-dots">
+        ${Array.from({ length: totalPages }, (_, p) =>
+          `<button class="page-dot ${p === currentDetailPage ? "active" : ""}" type="button" onclick="jumpDetailPage(${p})" title="Página ${p + 1}"></button>`
+        ).join("")}
+      </div>
+    </div>` : "";
+
+  board.innerHTML = `
+    <section class="detail-stage" style="--stage-accent:${bucket.color}">
+      <div class="detail-stage-head">
+        <div class="detail-stage-title-wrap">
+          <span class="detail-stage-dot" style="background:${bucket.color};box-shadow:0 0 14px ${bucket.color}"></span>
+          <div>
+            <h2 class="detail-stage-title">${escapeHtml(fullTitle)}</h2>
+            <div class="detail-stage-sub">${escapeHtml(bucket.sub)}${totalPages > 1 ? ` • Página ${currentDetailPage + 1}/${totalPages}` : ""}</div>
+          </div>
+        </div>
+        <div class="detail-stage-stats">
+          <div class="stage-stat-pill">
+            <strong style="color:${bucket.color}">${allItems.length}</strong>
+            <span>${allItems.length === 1 ? "obra" : "obras"}</span>
+          </div>
+          ${totalVL > 0 ? `
+          <div class="stage-stat-pill">
+            <strong style="color:#ffffff">${totalVL.toLocaleString("pt-BR")}</strong>
+            <span>VL</span>
+          </div>` : ""}
+        </div>
+      </div>
+      <div class="detail-cards-grid ${gridClass}">${cardsHtml}</div>
+      ${pageBarHtml}
+    </section>
+  `;
+}
+
+function renderBoard() {
+  const isDetailView = presentationMode && currentSlideIndex > 0 && !searchQuery.trim() && activeFilter === "all";
+  if (isDetailView) {
+    renderDetailSlide(SLIDES[currentSlideIndex]);
+  } else {
+    renderOverviewBoard();
+  }
+}
+
+function updatePresentationUI() {
+  const modeBtn = document.getElementById("viewModeBtn");
+  const playBtn = document.getElementById("playPauseBtn");
+  const speedBtn = document.getElementById("speedBtn");
+  const fxBtn = document.getElementById("fxBtn");
+  const presBar = document.getElementById("presBar");
+
+  if (modeBtn) {
+    modeBtn.textContent = presentationMode ? "🎬 Apresentação TV" : "▦ Visão Fixa";
+    modeBtn.classList.toggle("active", presentationMode);
+  }
+  if (playBtn) {
+    playBtn.textContent = isRotating ? "⏸ Pausar" : "▶ Retomar";
+    playBtn.classList.toggle("paused", !isRotating);
+  }
+  if (speedBtn) {
+    speedBtn.textContent = `⏱ ${slideDurationSec}s`;
+  }
+  if (fxBtn) {
+    const fxObj = FX_STYLES.find(f => f.id === fxStyle) || FX_STYLES[0];
+    fxBtn.textContent = `🎞 ${fxObj.label}`;
+  }
+  if (presBar) {
+    presBar.style.display = "flex";
+  }
+
+  renderPresentationTabs();
+  updateCountdownLabel();
+}
+
+function updateCountdownLabel() {
+  const el = document.getElementById("slideCountdown");
+  const bar = document.getElementById("presProgress");
+  if (!el || !bar) return;
+
+  const durationMs = slideDurationSec * 1000;
+  if (!presentationMode) {
+    el.textContent = "Visão fixa";
+    bar.style.width = "0%";
+    return;
+  }
+  if (!isRotating) {
+    el.textContent = "Pausado";
+    return;
+  }
+  const rem = Math.max(1, Math.ceil((durationMs - slideElapsed) / 1000));
+  el.textContent = `Próxima em ${rem}s`;
+  bar.style.width = `${Math.min(100, (slideElapsed / durationMs) * 100)}%`;
 }
 
 function renderAll() {
   renderSummary();
   renderBoard();
+  updatePresentationUI();
   document.querySelectorAll("#filterChips .chip").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.filter === activeFilter);
   });
 }
 
+function openBucketSlide(bucketId) {
+  const idx = SLIDES.findIndex(s => s.bucketId === bucketId);
+  if (idx >= 0) {
+    const dir = idx >= currentSlideIndex ? 1 : -1;
+    transitionToView(() => {
+      activeFilter = "all";
+      searchQuery = "";
+      const inp = document.getElementById("searchInput");
+      if (inp) inp.value = "";
+      document.getElementById("searchClear").classList.remove("show");
+      presentationMode = true;
+      currentSlideIndex = idx;
+      currentDetailPage = 0;
+      slideElapsed = 0;
+    }, dir);
+  }
+}
+
 function setFilter(filterId) {
   activeFilter = filterId;
-  if (viewMode === "carousel") {
-    viewMode = "kanban";
-    updateViewModeUI();
+  if (filterId !== "all") {
+    currentSlideIndex = 0;
+    currentDetailPage = 0;
+    isRotating = false;
   }
   renderAll();
 }
@@ -1893,6 +2720,10 @@ function setFilter(filterId) {
 function onSearchInput() {
   searchQuery = document.getElementById("searchInput").value;
   document.getElementById("searchClear").classList.toggle("show", searchQuery.length > 0);
+  if (searchQuery.trim()) {
+    currentSlideIndex = 0;
+    isRotating = false;
+  }
   renderAll();
 }
 
@@ -1905,53 +2736,127 @@ function clearSearch() {
 
 function onSortChange() {
   sortMode = document.getElementById("sortSelect").value;
+  currentDetailPage = 0;
   renderAll();
 }
 
-function updateViewModeUI() {
-  const btn = document.getElementById("viewModeBtn");
-  const slideBar = document.getElementById("tvSlideBar");
-  if (viewMode === "carousel") {
-    btn.textContent = "▦ Ver Todas (5 Colunas)";
-    btn.classList.add("active");
-    slideBar.classList.add("show");
-    document.querySelectorAll(".slide-tab").forEach(t => {
-      t.classList.toggle("active", Number(t.dataset.slide) === carouselSlide);
-    });
-  } else {
-    btn.textContent = "📺 Modo TV 3 Etapas";
-    btn.classList.remove("active");
-    slideBar.classList.remove("show");
-  }
-}
-
-function toggleViewMode() {
-  viewMode = viewMode === "kanban" ? "carousel" : "kanban";
-  slideElapsed = 0;
-  if (viewMode === "carousel") activeFilter = "all";
-  updateViewModeUI();
-  renderAll();
+function togglePresentationMode() {
+  transitionToView(() => {
+    presentationMode = !presentationMode;
+    slideElapsed = 0;
+    currentDetailPage = 0;
+    if (presentationMode) {
+      activeFilter = "all";
+      searchQuery = "";
+      const inp = document.getElementById("searchInput");
+      if (inp) inp.value = "";
+      document.getElementById("searchClear").classList.remove("show");
+      isRotating = true;
+    } else {
+      currentSlideIndex = 0;
+    }
+  }, 1);
 }
 
 function jumpSlide(idx) {
-  carouselSlide = idx;
-  slideElapsed = 0;
-  updateViewModeUI();
-  renderBoard();
+  const targetIdx = (idx + SLIDES.length) % SLIDES.length;
+  const dir = targetIdx >= currentSlideIndex ? 1 : -1;
+  transitionToView(() => {
+    presentationMode = true;
+    activeFilter = "all";
+    searchQuery = "";
+    const inp = document.getElementById("searchInput");
+    if (inp) inp.value = "";
+    document.getElementById("searchClear").classList.remove("show");
+    currentSlideIndex = targetIdx;
+    currentDetailPage = 0;
+    slideElapsed = 0;
+  }, dir);
+}
+
+function jumpDetailPage(pageIdx) {
+  const dir = pageIdx >= currentDetailPage ? 1 : -1;
+  transitionToView(() => {
+    currentDetailPage = pageIdx;
+    slideElapsed = 0;
+  }, dir);
+}
+
+function findNextValidSlide(fromIndex, delta, skipEmpty) {
+  let nextIdx = fromIndex;
+  for (let tries = 0; tries < SLIDES.length; tries++) {
+    nextIdx = (nextIdx + delta + SLIDES.length) % SLIDES.length;
+    const s = SLIDES[nextIdx];
+    if (!skipEmpty || s.type === "overview") return nextIdx;
+    if (getSlideItems(s).length > 0) return nextIdx;
+  }
+  return 0;
+}
+
+function stepSlide(delta, isAuto = false) {
+  const dir = delta >= 0 ? 1 : -1;
+  transitionToView(() => {
+    presentationMode = true;
+    activeFilter = "all";
+    slideElapsed = 0;
+
+    const cur = SLIDES[currentSlideIndex];
+    if (cur.type === "detail") {
+      const items = getSlideItems(cur);
+      const totalPages = Math.max(1, Math.ceil(items.length / getItemsPerDetailPage()));
+      if (delta > 0 && currentDetailPage + 1 < totalPages) {
+        currentDetailPage++;
+        return;
+      }
+      if (delta < 0 && currentDetailPage > 0) {
+        currentDetailPage--;
+        return;
+      }
+    }
+
+    currentSlideIndex = findNextValidSlide(currentSlideIndex, delta, isAuto);
+    const nextSlide = SLIDES[currentSlideIndex];
+    if (delta < 0 && nextSlide.type === "detail") {
+      const items = getSlideItems(nextSlide);
+      currentDetailPage = Math.max(0, Math.ceil(items.length / getItemsPerDetailPage()) - 1);
+    } else {
+      currentDetailPage = 0;
+    }
+  }, dir);
 }
 
 function toggleRotation() {
-  isRotating = !isRotating;
-  const btn = document.getElementById("playPauseBtn");
-  btn.textContent = isRotating ? "⏸ Pausar" : "▶ Retomar";
-  btn.classList.toggle("paused", !isRotating);
+  if (!presentationMode) {
+    presentationMode = true;
+    isRotating = true;
+  } else {
+    isRotating = !isRotating;
+  }
+  updatePresentationUI();
+}
+
+function cycleSlideDuration() {
+  const idx = DURATION_OPTIONS_SEC.indexOf(slideDurationSec);
+  slideDurationSec = DURATION_OPTIONS_SEC[(idx + 1) % DURATION_OPTIONS_SEC.length];
+  localStorage.setItem(DURATION_STORAGE_KEY, String(slideDurationSec));
+  slideElapsed = 0;
+  updatePresentationUI();
+}
+
+function cycleTransitionEffect() {
+  const idx = FX_STYLES.findIndex(f => f.id === fxStyle);
+  fxStyle = FX_STYLES[(idx + 1) % FX_STYLES.length].id;
+  localStorage.setItem(FX_STORAGE_KEY, fxStyle);
+  updatePresentationUI();
+  // Demonstra o novo efeito imediatamente na tela atual
+  transitionToView(() => { slideElapsed = 0; }, 1);
 }
 
 function toggleCleanMode() {
   const clean = document.body.classList.toggle("tv-clean");
   const btn = document.getElementById("cleanModeBtn");
-  btn.textContent = clean ? "🔎 Mostrar filtros" : "✨ Modo TV limpo";
-  btn.classList.toggle("active", clean);
+  btn.textContent = clean ? "🔎 Filtros" : "✨ Ocultar filtros";
+  btn.classList.toggle("active", !clean);
 }
 
 function toggleFullscreen() {
@@ -2024,43 +2929,22 @@ function resetSheetUrls() {
   refreshData();
 }
 
-/* ROTAÇÃO E ROLAGEM AUTOMÁTICA TV 43" */
+/* APRESENTAÇÃO AUTOMÁTICA PARA TV 43" (SEM ROLAGEM TRAVADA) */
+function isAnyModalOpen() {
+  return Boolean(document.querySelector(".modal-backdrop.open"));
+}
+
 function tickTV() {
-  if (!isRotating) return;
+  if (!presentationMode || !isRotating || isAnyModalOpen()) return;
+  if (searchQuery.trim() || activeFilter !== "all") return;
 
-  if (viewMode === "carousel") {
-    slideElapsed += TICK_MS;
-    const rem = Math.max(1, Math.ceil((SLIDE_DURATION_MS - slideElapsed) / 1000));
-    document.getElementById("slideCountdown").textContent = `Próxima etapa em ${rem} s`;
-    if (slideElapsed >= SLIDE_DURATION_MS) {
-      slideElapsed = 0;
-      carouselSlide = (carouselSlide + 1) % 3;
-      updateViewModeUI();
-      renderBoard();
-    }
+  const durationMs = slideDurationSec * 1000;
+  slideElapsed += TICK_MS;
+  updateCountdownLabel();
+
+  if (slideElapsed >= durationMs) {
+    stepSlide(1, true);
   }
-
-  document.querySelectorAll('.cards[data-auto-scroll="true"]').forEach(container => {
-    if (container.matches(":hover")) return;
-    const maxScroll = container.scrollHeight - container.clientHeight;
-    if (maxScroll <= 8) return;
-    if (!container.dataset.dir) container.dataset.dir = "1";
-    if (!container.dataset.pauseTicks) container.dataset.pauseTicks = "0";
-    const pause = Number(container.dataset.pauseTicks);
-    if (pause > 0) {
-      container.dataset.pauseTicks = String(pause - 1);
-      return;
-    }
-    const dir = Number(container.dataset.dir);
-    container.scrollTop += dir * 1.15;
-    if (dir > 0 && container.scrollTop >= maxScroll - 2) {
-      container.dataset.dir = "-1";
-      container.dataset.pauseTicks = "14";
-    } else if (dir < 0 && container.scrollTop <= 2) {
-      container.dataset.dir = "1";
-      container.dataset.pauseTicks = "14";
-    }
-  });
 }
 
 function updateClock() {
@@ -2373,11 +3257,31 @@ function resetRadioDefault() {
 updateRadioUI("Pronta para tocar ao vivo", false);
 
 document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+  const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
   if (e.key === "Escape") {
     closeDetailModal();
     closeConfigModal();
     closeMusicModal();
+    return;
   }
+  if (typing || isAnyModalOpen()) return;
+
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    stepSlide(1, false);
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    stepSlide(-1, false);
+  } else if (e.key === " ") {
+    e.preventDefault();
+    toggleRotation();
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (presentationMode && currentSlideIndex > 0) renderBoard(false);
 });
 
 renderAll();
