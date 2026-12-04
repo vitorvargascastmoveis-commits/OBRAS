@@ -641,12 +641,12 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 5px 8px;
+    padding: 4px 7px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    min-width: clamp(72px, 6.2vw, 102px);
-    max-width: clamp(88px, 7.6vw, 122px);
+    min-width: clamp(64px, 5.4vw, 94px);
+    max-width: clamp(82px, 7.0vw, 114px);
     flex: none;
     text-align: center;
   }
@@ -756,6 +756,102 @@
     background: linear-gradient(135deg, var(--cyan), #7da9ff);
     flex: none;
   }
+
+  /* PAR LADO A LADO: LOGO DA LOJA + FOTO DO MONTADOR */
+  .card-media-pair {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(5px, 0.45vw, 8px);
+    flex: none;
+  }
+
+  /* BLOCO DO LOGO DA LOJA (SELECT vs CAST MÓVEIS) */
+  .loja-logo-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    flex: none;
+    text-align: center;
+  }
+
+  .loja-logo-stack.compact {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  .loja-logo-img {
+    width: clamp(92px, 8.2vw, 138px);
+    height: clamp(46px, 4.1vw, 69px);
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+  }
+
+  .loja-logo-stack.compact .loja-logo-img {
+    width: clamp(64px, 5.2vw, 94px);
+    height: clamp(32px, 2.6vw, 47px);
+    border-radius: 7px;
+  }
+
+  .loja-logo-stack.compact .loja-logo-unit {
+    font-size: clamp(8.5px, 0.62vw, 11px);
+  }
+
+  .loja-logo-img.is-select {
+    border-color: rgba(212, 171, 124, 0.65);
+  }
+
+  .loja-logo-img.is-cast {
+    border-color: rgba(109, 158, 255, 0.45);
+  }
+
+  .loja-logo-unit {
+    font-size: clamp(9.5px, 0.7vw, 12.5px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .loja-logo-unit.u-select { color: #e6c49a; }
+  .loja-logo-unit.u-matriz { color: #9fc4ff; }
+  .loja-logo-unit.u-filial { color: #7ef0c2; }
+
+  .ov-loja-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+  }
+
+  .ov-loja-logo {
+    width: 36px;
+    height: 18px;
+    border-radius: 4px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    flex: none;
+  }
+
+  .detail-loja-logo {
+    width: 120px;
+    height: 60px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    flex: none;
+  }
+
 
   /* BLOCOS DE INFORMAÇÃO AMPLIADOS (RECEBIMENTO • ENTREGA • VOLUMES) PREENCHENDO O CARD */
   .card-grid {
@@ -1149,6 +1245,23 @@
   .detail-cards-grid.single-centered .montador-name,
   .detail-cards-grid.pair-centered .montador-name {
     font-size: clamp(13px, 1vw, 18px);
+  }
+
+  .detail-cards-grid.single-centered .loja-logo-img,
+  .detail-cards-grid.pair-centered .loja-logo-img {
+    width: clamp(128px, 10.5vw, 176px);
+    height: clamp(64px, 5.25vw, 88px);
+  }
+
+  .detail-cards-grid.single-centered .loja-logo-stack.compact .loja-logo-img,
+  .detail-cards-grid.pair-centered .loja-logo-stack.compact .loja-logo-img {
+    width: clamp(104px, 8.6vw, 148px);
+    height: clamp(52px, 4.3vw, 74px);
+  }
+
+  .detail-cards-grid.single-centered .loja-logo-stack.compact .loja-logo-unit,
+  .detail-cards-grid.pair-centered .loja-logo-stack.compact .loja-logo-unit {
+    font-size: clamp(11px, 0.85vw, 14px);
   }
 
   .detail-page-bar {
@@ -1677,7 +1790,6 @@
 
 <script>
 const DEFAULT_PUBLISHED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS6_YofEFYjlIH0-YHSLIgrHUQySqlU6s661S618bk0iVO6qdGqn7vS--V_smy1OCXrgCs4IrJMEP-w/pubhtml?gid=1377885945&single=true";
-const SECONDARY_AUTO_FALLBACK_URL = "https://docs.google.com/spreadsheets/d/1jajiFLZMzXpgPiW_CPaTcWQ8hLVNizZ72xABFkbw0TE/edit?gid=1038532423#gid=1038532423";
 const STORAGE_KEY_1 = "cast_status_obras_pub_url_v2";
 const STORAGE_KEY_2 = "cast_status_obras_pub_url2_v2";
 
@@ -1690,35 +1802,31 @@ const BUCKETS = [
 ];
 const BUCKET_MAP = Object.fromEntries(BUCKETS.map(b => [b.id, b]));
 
-// Snapshot de segurança caso a TV fique temporariamente sem internet (substituído assim que a planilha conectar)
+// Snapshot de segurança (substituído automaticamente assim que a planilha conectar ao vivo)
 const FALLBACK_OBRAS = [
   { uid:"fb_1", seq:1, stage:"galpao", cliente:"MAICO LIMA", contrato:"85801", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"1294", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
   { uid:"fb_2", seq:2, stage:"galpao", cliente:"QUEREN HAPUQUE", contrato:"168301", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"249", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
   { uid:"fb_3", seq:3, stage:"galpao", cliente:"RICHARD CARVALHO", contrato:"230201", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"236", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
   { uid:"fb_4", seq:4, stage:"galpao", cliente:"GABRIELA FIRMINO", contrato:"166503", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"123", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
-  { uid:"fb_6", seq:6, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"83401", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"28", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
-  { uid:"fb_7", seq:7, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"87101", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"25", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_5", seq:5, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"83401", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"28", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_6", seq:6, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"87101", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"25", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
 
-  { uid:"fb_8",  seq:8,  stage:"aguardando", cliente:"HUGO LEONARDO", contrato:"88404", loja:"SELECT", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADIL", projetista:"", previsaoTermino:"", vl:"438", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_9",  seq:9,  stage:"aguardando", cliente:"POLLYANA VICTORIA", contrato:"290301", loja:"MATRIZ", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADEMIR XA", projetista:"", previsaoTermino:"", vl:"", obs:"imkal", liberacao:"", sper:"" },
-  { uid:"fb_10", seq:10, stage:"aguardando", cliente:"CAROLINE HELENA", contrato:"12204", loja:"MATRIZ", recebimento:"01-12", entrega:"16-08", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_11", seq:11, stage:"aguardando", cliente:"ARTHUR AMORIM", contrato:"25001", loja:"SELECT", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"785", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_12", seq:12, stage:"aguardando", cliente:"MAYARA APARECIDA", contrato:"46301", loja:"FILIAL", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"204", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_13", seq:13, stage:"aguardando", cliente:"JEAN LUCAS BOSCARIOL", contrato:"47101", loja:"FILIAL", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"122", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_14", seq:14, stage:"aguardando", cliente:"NEEMIAS DE PAULA", contrato:"88101", loja:"SELECT", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"238", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_15", seq:15, stage:"aguardando", cliente:"ALISSON PEREIRA", contrato:"152004", loja:"MATRIZ", recebimento:"02-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"155", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_7",  seq:7,  stage:"aguardando", cliente:"CAROLINE HELENA", contrato:"12204", loja:"MATRIZ", recebimento:"01-12", entrega:"16-08", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_8",  seq:8,  stage:"aguardando", cliente:"ARTHUR AMORIM", contrato:"25001", loja:"SELECT", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"785", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_9",  seq:9,  stage:"aguardando", cliente:"MAYARA APARECIDA", contrato:"46301", loja:"FILIAL", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"JUNINHO", projetista:"", previsaoTermino:"", vl:"204", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_10", seq:10, stage:"aguardando", cliente:"JEAN LUCAS BOSCARIOL", contrato:"47101 - 41701", loja:"FILIAL", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"LUIZ(NOVO)", projetista:"", previsaoTermino:"", vl:"122", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_11", seq:11, stage:"aguardando", cliente:"NEEMIAS DE PAULA", contrato:"88101", loja:"SELECT", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"238", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_12", seq:12, stage:"aguardando", cliente:"DANIELE DA SILVA", contrato:"273002", loja:"MATRIZ", recebimento:"02-12", entrega:"04-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"108", obs:"", liberacao:"", sper:"" },
 
-  { uid:"fb_16", seq:16, stage:"montagem_matriz", cliente:"MARIA FERNANDA", contrato:"171801", loja:"MATRIZ", recebimento:"06-11", entrega:"12-11", inicioMontagem:"17/11", montador:"EDIVALDO", projetista:"", previsaoTermino:"27-11", vl:"271", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_17", seq:17, stage:"montagem_matriz", cliente:"DIEGO TADEU BONILLIA", contrato:"238401", loja:"MATRIZ", recebimento:"13-11", entrega:"20-11", inicioMontagem:"23/11", montador:"ADIL", projetista:"", previsaoTermino:"27-11", vl:"309", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_18", seq:18, stage:"montagem_matriz", cliente:"ANDERSON VITORINO", contrato:"265501", loja:"MATRIZ", recebimento:"06-11", entrega:"27-11", inicioMontagem:"", montador:"HEMERSON", projetista:"", previsaoTermino:"", vl:"625", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_19", seq:19, stage:"montagem_matriz", cliente:"DANIELLE DA SILVA RODRIGUES", contrato:"107601", loja:"MATRIZ", recebimento:"13-11", entrega:"25-11", inicioMontagem:"", montador:"DIEGO", projetista:"", previsaoTermino:"", vl:"401", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_20", seq:20, stage:"montagem_matriz", cliente:"DIRCE ROSA", contrato:"108401", loja:"MATRIZ", recebimento:"06-11", entrega:"19-11", inicioMontagem:"", montador:"JOSUÉ", projetista:"", previsaoTermino:"", vl:"149", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_21", seq:21, stage:"montagem_matriz", cliente:"SARA MARIA", contrato:"269001", loja:"MATRIZ", recebimento:"06-11", entrega:"25-11", inicioMontagem:"", montador:"EDIVALDO", projetista:"", previsaoTermino:"", vl:"28", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_13", seq:13, stage:"montagem_matriz", cliente:"ANDERSON VITORINO", contrato:"265501", loja:"MATRIZ", recebimento:"06-11", entrega:"27-11", inicioMontagem:"", montador:"HEMERSON", projetista:"", previsaoTermino:"", vl:"625", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_14", seq:14, stage:"montagem_matriz", cliente:"DANIELLE DA SILVA RODRIGUES", contrato:"107601", loja:"MATRIZ", recebimento:"13-11", entrega:"25-11", inicioMontagem:"", montador:"DIEGO", projetista:"", previsaoTermino:"", vl:"401", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_15", seq:15, stage:"montagem_matriz", cliente:"DIRCE ROSA", contrato:"108401", loja:"MATRIZ", recebimento:"06-11", entrega:"19-11", inicioMontagem:"", montador:"JOSUÉ", projetista:"", previsaoTermino:"", vl:"149", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_16", seq:16, stage:"montagem_matriz", cliente:"ALISSON PEREIRA", contrato:"152004", loja:"MATRIZ", recebimento:"02-12", entrega:"03-12", inicioMontagem:"", montador:"EDIVALDO", projetista:"", previsaoTermino:"", vl:"155", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_17", seq:17, stage:"montagem_matriz", cliente:"POLLYANA VICTORIA", contrato:"290301", loja:"MATRIZ", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADEMIR XA", projetista:"", previsaoTermino:"", vl:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_18", seq:18, stage:"montagem_matriz", cliente:"HUGO LEONARDO", contrato:"88404", loja:"SELECT", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADIL", projetista:"", previsaoTermino:"", vl:"438", obs:"", liberacao:"", sper:"" },
 
-  { uid:"fb_22", seq:22, stage:"montagem_select", cliente:"MARCIO CARLOS", contrato:"80502", loja:"SELECT", recebimento:"26-10", entrega:"03-11", inicioMontagem:"10/11", montador:"UAEKSON", projetista:"", previsaoTermino:"", vl:"660", obs:"", liberacao:"", sper:"" },
-  { uid:"fb_23", seq:23, stage:"montagem_select", cliente:"LUIS GUSTAVO DINIZ SOARES / TATUI", contrato:"92301", loja:"SELECT", recebimento:"13-11", entrega:"25-11", inicioMontagem:"27/11", montador:"JUNINHO", projetista:"", previsaoTermino:"", vl:"374", obs:"", liberacao:"", sper:"" },
-
-  { uid:"fb_24", seq:24, stage:"montagem_filial", cliente:"BRUNO FERNANDES / SÓ A JOY", contrato:"74201", loja:"FILIAL", recebimento:"13-11", entrega:"24-11", inicioMontagem:"", montador:"MARCIEL", projetista:"", previsaoTermino:"", vl:"348", obs:"PAULO VAI CONVERSAR COM O MONTADOR", liberacao:"", sper:"" }
+  { uid:"fb_19", seq:19, stage:"montagem_select", cliente:"MARCIO CARLOS", contrato:"80502", loja:"SELECT", recebimento:"26-10", entrega:"03-11", inicioMontagem:"10/11", montador:"UAEKSON", projetista:"", previsaoTermino:"", vl:"660", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_20", seq:20, stage:"montagem_select", cliente:"LUIS GUSTAVO DINIZ SOARES / TATUI", contrato:"92301", loja:"SELECT", recebimento:"13-11", entrega:"25-11", inicioMontagem:"27/11", montador:"JUNINHO", projetista:"", previsaoTermino:"", vl:"374", obs:"", liberacao:"", sper:"" }
 ];
 
 const SLIDES = [
@@ -1776,11 +1884,34 @@ const normalize = value => String(value ?? "")
   .trim()
   .toUpperCase();
 
+function cleanCellText(val) {
+  return String(val ?? "").replace(/\s+/g, " ").trim();
+}
+
 function parseNumberVL(val) {
-  const clean = String(val || "").replace(/[^\d]/g, "");
+  const s = String(val || "").trim();
+  if (!s) return 0;
+  // Trata decimais BR/US (ex.: "249,00" -> 249, "1.294" -> 1294) sem multiplicar por 100
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+    return Math.round(Number(s.replace(/\./g, "").replace(",", "."))) || 0;
+  }
+  if (/^\d+,\d{1,2}$/.test(s)) {
+    return Math.round(Number(s.replace(",", "."))) || 0;
+  }
+  if (/^\d+\.\d{1,2}$/.test(s)) {
+    return Math.round(Number(s)) || 0;
+  }
+  const clean = s.replace(/[^\d]/g, "");
   return clean ? Number(clean) : 0;
 }
 
+function isMoneyLikeText(val) {
+  const s = String(val || "").trim();
+  if (!s) return false;
+  if (/^(R\s*\$|\$)/i.test(s)) return true;
+  if (/^\d{1,3}(\.\d{3})*,\d{2}$/.test(s)) return true;
+  return false;
+}
 
 function getSavedUrl1() { return localStorage.getItem(STORAGE_KEY_1) || DEFAULT_PUBLISHED_URL; }
 function getSavedUrl2() { return localStorage.getItem(STORAGE_KEY_2) || ""; }
@@ -1839,6 +1970,46 @@ function fetchCsvDirect(csvUrl) {
         throw new Error("Resposta HTML em vez de CSV");
       }
       return parseCsvText(text);
+    });
+}
+
+function fetchPubHtmlDirect(pubHtmlUrl) {
+  return fetch(`${pubHtmlUrl}${pubHtmlUrl.includes("?") ? "&" : "?"}_=${Date.now()}`, { cache: "no-store" })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    })
+    .then(htmlText => {
+      const doc = new DOMParser().parseFromString(htmlText, "text/html");
+      const table = doc.querySelector("table.waffle") || doc.querySelector("table");
+      if (!table) throw new Error("Nenhuma tabela encontrada no pubhtml");
+      const matrix = [];
+      const occupied = [];
+      const trs = table.querySelectorAll("tbody tr");
+      const rowsList = trs.length ? trs : table.querySelectorAll("tr");
+      rowsList.forEach((tr, rIdx) => {
+        if (!matrix[rIdx]) matrix[rIdx] = [];
+        if (!occupied[rIdx]) occupied[rIdx] = [];
+        let cIdx = 0;
+        const cells = tr.querySelectorAll("td");
+        cells.forEach(td => {
+          while (occupied[rIdx][cIdx]) cIdx++;
+          const txt = cleanCellText(td.textContent || "");
+          const colspan = Math.max(1, parseInt(td.getAttribute("colspan") || "1", 10) || 1);
+          const rowspan = Math.max(1, parseInt(td.getAttribute("rowspan") || "1", 10) || 1);
+          for (let dr = 0; dr < rowspan; dr++) {
+            if (!matrix[rIdx + dr]) matrix[rIdx + dr] = [];
+            if (!occupied[rIdx + dr]) occupied[rIdx + dr] = [];
+            for (let dc = 0; dc < colspan; dc++) {
+              occupied[rIdx + dr][cIdx + dc] = true;
+              matrix[rIdx + dr][cIdx + dc] = (dr === 0 && dc === 0) ? txt : "";
+            }
+          }
+          cIdx += colspan;
+        });
+      });
+      if (!matrix.length) throw new Error("Tabela pubhtml vazia");
+      return matrix;
     });
 }
 
@@ -1901,10 +2072,9 @@ async function fetchMatrixFromUrl(rawUrl) {
   if (info.type === "pub") {
     const gidQ = info.gid ? `gid=${info.gid}&single=true&` : "";
     const csvUrl = `https://docs.google.com/spreadsheets/d/e/${info.id}/pub?${gidQ}output=csv`;
-    const gvizBase = `https://docs.google.com/spreadsheets/d/e/${info.id}/gviz/tq${info.gid ? `?gid=${info.gid}` : ""}`;
+    const pubHtmlUrl = `https://docs.google.com/spreadsheets/d/e/${info.id}/pubhtml${info.gid ? `?gid=${info.gid}&single=true` : ""}`;
     attempts.push({ name: "CSV publicado", fn: () => fetchCsvDirect(csvUrl) });
-    attempts.push({ name: "GViz publicado (headers=0)", fn: () => fetchGvizJsonp(`${gvizBase}${gvizBase.includes("?") ? "&" : "?"}headers=0`) });
-    attempts.push({ name: "GViz publicado", fn: () => fetchGvizJsonp(gvizBase) });
+    attempts.push({ name: "HTML publicado", fn: () => fetchPubHtmlDirect(pubHtmlUrl) });
   } else {
     const gidQ = info.gid ? `gid=${info.gid}` : "";
     const gvizBase = `https://docs.google.com/spreadsheets/d/${info.id}/gviz/tq${gidQ ? `?${gidQ}` : ""}`;
@@ -1929,7 +2099,7 @@ async function fetchMatrixFromUrl(rawUrl) {
 }
 
 /* ============================================================================
-   PARSER 2D ESPECÍFICO PARA OS 5 BLOCOS DA PLANILHA CAST
+   PARSER 2D ESTRITO PARA OS 5 BLOCOS DA PLANILHA CAST (ZERO INVASÃO DE BLOCO)
    ============================================================================ */
 function detectSectionBanner(cellText) {
   const t = normalize(cellText);
@@ -1959,7 +2129,7 @@ function buildColumnMapFromHeaders(headerSlice, bucketId) {
   headerSlice.forEach((rawH, idx) => {
     const h = normalize(rawH);
     if (!h) return;
-    if (h === "CLIENTE" || h.endsWith(" CLIENTE")) map.cliente = idx;
+    if (h === "CLIENTE" || h.endsWith(" CLIENTE") || h === "CLIENTES") map.cliente = idx;
     else if (h.includes("CONTRATO") || h === "OC") map.contrato = idx;
     else if (h.includes("LIBERACAO")) map.liberacao = idx;
     else if (h.includes("RECEBIMENTO")) map.recebimento = idx;
@@ -1969,31 +2139,36 @@ function buildColumnMapFromHeaders(headerSlice, bucketId) {
     else if (h.includes("MONTADOR")) map.montador = idx;
     else if (h.includes("PROJETISTA")) map.projetista = idx;
     else if (h.includes("PREVISAO") || h.includes("TERMINO")) map.previsaoTermino = idx;
-    else if (h === "VL" || h === "VI" || h.includes("VOLUME")) map.vl = idx;
+    else if (h === "VL" || h === "VL." || h === "VI" || h === "VOL" || h === "VOL." || h.includes("VOLUME")) map.vl = idx;
     else if (h === "S/PER" || h.includes("S/PER") || h.includes("SPER")) map.sper = idx;
-    else if (h.includes("OBSERVA") || h === "OBS") map.obs = idx;
+    else if (h.includes("OBSERVA") || h === "OBS" || h === "OBS.") map.obs = idx;
   });
 
-  if (bucketId === "galpao") {
-    if (map.cliente === undefined) map.cliente = 0;
-    if (map.contrato === undefined) map.contrato = 1;
-    if (map.liberacao === undefined) map.liberacao = 2;
-    if (map.recebimento === undefined) map.recebimento = 3;
-    if (map.loja === undefined) map.loja = 4;
-    if (map.vl === undefined) map.vl = 5;
-    if (map.sper === undefined) map.sper = 6;
+  // Só usa posições padrão se o cabeçalho real estiver ausente; nunca assume coluna extra de observação sem cabeçalho
+  const hasRealHeaders = Object.keys(map).length >= 3;
+  if (!hasRealHeaders) {
+    if (bucketId === "galpao") {
+      if (map.cliente === undefined) map.cliente = 0;
+      if (map.contrato === undefined) map.contrato = 1;
+      if (map.liberacao === undefined) map.liberacao = 2;
+      if (map.recebimento === undefined) map.recebimento = 3;
+      if (map.loja === undefined) map.loja = 4;
+      if (map.vl === undefined) map.vl = 5;
+      if (map.sper === undefined) map.sper = 6;
+    } else {
+      if (map.cliente === undefined) map.cliente = 0;
+      if (map.contrato === undefined) map.contrato = 1;
+      if (map.loja === undefined) map.loja = 2;
+      if (map.recebimento === undefined) map.recebimento = 3;
+      if (map.entrega === undefined) map.entrega = 4;
+      if (map.inicioMontagem === undefined) map.inicioMontagem = 5;
+      if (map.montador === undefined) map.montador = 6;
+      if (map.projetista === undefined) map.projetista = 7;
+      if (map.previsaoTermino === undefined) map.previsaoTermino = 8;
+      if (map.vl === undefined) map.vl = 9;
+    }
   } else {
     if (map.cliente === undefined) map.cliente = 0;
-    if (map.contrato === undefined) map.contrato = 1;
-    if (map.loja === undefined) map.loja = 2;
-    if (map.recebimento === undefined) map.recebimento = 3;
-    if (map.entrega === undefined) map.entrega = 4;
-    if (map.inicioMontagem === undefined) map.inicioMontagem = 5;
-    if (map.montador === undefined) map.montador = 6;
-    if (map.projetista === undefined) map.projetista = 7;
-    if (map.previsaoTermino === undefined) map.previsaoTermino = 8;
-    if (map.vl === undefined) map.vl = 9;
-    if (map.obs === undefined) map.obs = 11;
   }
   return map;
 }
@@ -2004,7 +2179,7 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
   const maxCols = Math.max(...matrix.map(r => r.length), 0);
   const grid = matrix.map(r => {
     const row = new Array(maxCols).fill("");
-    for (let c = 0; c < r.length; c++) row[c] = String(r[c] ?? "").trim();
+    for (let c = 0; c < r.length; c++) row[c] = cleanCellText(r[c]);
     return row;
   });
 
@@ -2022,12 +2197,13 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
 
   if (!anchors.length) return { items: [], anchors: [] };
 
+  // Passo 1: localiza headerRow e startCol de cada bloco
   for (const a of anchors) {
     let headerRow = -1;
     let startCol = -1;
 
     if (a.bannerRow === 0) {
-      for (let cc = a.bannerCol; cc >= Math.max(0, a.bannerCol - 8); cc--) {
+      for (let cc = a.bannerCol; cc >= Math.max(0, a.bannerCol - 12); cc--) {
         if (isClienteHeaderCell(grid[0][cc])) {
           headerRow = 0;
           startCol = cc;
@@ -2040,12 +2216,13 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       for (let dr = 1; dr <= 2 && a.bannerRow + dr < grid.length; dr++) {
         const rr = a.bannerRow + dr;
         let bestCol = -1;
-        let bestDist = 999;
-        for (let cc = Math.max(0, a.bannerCol - 8); cc <= Math.min(maxCols - 1, a.bannerCol + 4); cc++) {
+        let bestScore = 999;
+        for (let cc = Math.max(0, a.bannerCol - 12); cc <= Math.min(maxCols - 1, a.bannerCol + 4); cc++) {
           if (isClienteHeaderCell(grid[rr][cc])) {
-            const dist = Math.abs(cc - a.bannerCol);
-            if (dist < bestDist) {
-              bestDist = dist;
+            // Prefere CLIENTE à esquerda ou na mesma coluna do banner
+            const dist = Math.abs(cc - a.bannerCol) + (cc > a.bannerCol ? 10 : 0);
+            if (dist < bestScore) {
+              bestScore = dist;
               bestCol = cc;
             }
           }
@@ -2058,33 +2235,48 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       }
     }
 
-    const defaultWidth = a.bucketId === "galpao" ? 7 : 12;
+    const defaultWidth = a.bucketId === "galpao" ? 7 : 10;
     if (headerRow < 0) {
-      headerRow = a.bannerRow;
-      startCol = a.bucketId === "galpao" ? Math.max(0, a.bannerCol - 2) : Math.max(0, a.bannerCol);
-      a.headerRow = headerRow;
+      a.headerRow = a.bannerRow;
       a.dataStartRow = a.bannerRow + 1;
-      a.startCol = startCol;
-      a.endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
+      a.startCol = a.bucketId === "galpao" ? Math.max(0, a.bannerCol - 2) : Math.max(0, a.bannerCol);
+      a.endCol = Math.min(maxCols - 1, a.startCol + defaultWidth - 1);
       a.colMap = buildColumnMapFromHeaders([], a.bucketId);
     } else {
-      let endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
-      for (let cc = startCol + 1; cc < Math.min(maxCols, startCol + 14); cc++) {
+      // Calcula endCol estritamente pelas colunas de cabeçalho reais da tabela (sem vazar para a tabela ao lado)
+      let endCol = startCol;
+      let emptyHeaderRun = 0;
+      const maxSpan = a.bucketId === "galpao" ? 10 : 14;
+      for (let cc = startCol + 1; cc < Math.min(maxCols, startCol + maxSpan); cc++) {
         const cellH = grid[headerRow][cc];
-        if (cellH && isClienteHeaderCell(cellH)) {
-          endCol = cc - 1;
-          break;
+        if (cellH && isClienteHeaderCell(cellH)) break;
+        if (cellH) {
+          endCol = cc;
+          emptyHeaderRun = 0;
+        } else {
+          emptyHeaderRun++;
+          if (emptyHeaderRun >= 2) break;
         }
-        if (cc > endCol) {
-          if (cellH) endCol = cc;
-          else break;
-        }
+      }
+      if (endCol === startCol) {
+        endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
       }
       a.headerRow = headerRow;
       a.dataStartRow = headerRow + 1;
       a.startCol = startCol;
       a.endCol = endCol;
       a.colMap = buildColumnMapFromHeaders(grid[headerRow].slice(startCol, endCol + 1), a.bucketId);
+    }
+  }
+
+  // Garante que nenhum bloco invada horizontalmente outro bloco posicionado à direita
+  for (const a of anchors) {
+    for (const other of anchors) {
+      if (other === a) continue;
+      if (other.startCol > a.startCol && other.startCol <= a.endCol) {
+        a.endCol = other.startCol - 1;
+        a.colMap = buildColumnMapFromHeaders(grid[a.headerRow].slice(a.startCol, a.endCol + 1), a.bucketId);
+      }
     }
   }
 
@@ -2111,36 +2303,28 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       const slice = grid[r].slice(a.startCol, a.endCol + 1);
       const nonEmpty = slice.filter(Boolean);
 
-      // Interrompe imediatamente na primeira linha em branco após o início dos dados do bloco
-      if (!nonEmpty.length) {
-        if (blockItems > 0) break;
-        continue;
-      }
+      // Para IMEDIATAMENTE na primeira linha em branco — mesmo quando o bloco está vazio (ex.: Filial com 0 obras)!
+      // Assim um bloco vazio NUNCA invade tabelas que estejam abaixo dele na planilha.
+      if (!nonEmpty.length) break;
 
-      // Interrompe se encontrar qualquer outro banner conhecido
+      // Para se encontrar qualquer banner conhecido
       if (slice.some(c => detectSectionBanner(c))) break;
 
-      // Interrompe se encontrar cabeçalho repetido de uma nova tabela abaixo
+      // Para SEMPRE se encontrar cabeçalho repetido de uma nova tabela abaixo
       const firstNorm = normalize(slice[a.colMap.cliente] || "");
       const normSlice = slice.map(normalize);
       const headerLikeCount = normSlice.filter(v =>
         v === "CLIENTE" || v === "CLIENTES" || v === "CONTRATO" || v === "LOJA" ||
         v.includes("LIBERACAO") || v.includes("RECEBIMENTO") || v === "MONTADOR" || v === "DATA ENTREGA"
       ).length;
-      if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES" || headerLikeCount >= 2) {
-        if (blockItems > 0) break;
-        continue;
-      }
+      if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES" || headerLikeCount >= 2) break;
 
-      // Interrompe em linhas de totalização / resumo
-      if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA|RESUMO)\b/.test(normalize(nonEmpty.join(" ")))) {
-        if (blockItems > 0) break;
-        continue;
-      }
+      // Para SEMPRE em linhas de totalização / resumo
+      if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA|RESUMO)\b/.test(normalize(nonEmpty.join(" ")))) break;
 
       const get = key => {
         const idx = a.colMap[key];
-        return (idx !== undefined && slice[idx] !== undefined) ? String(slice[idx]).trim() : "";
+        return (idx !== undefined && slice[idx] !== undefined) ? cleanCellText(slice[idx]) : "";
       };
 
       const cliente = get("cliente");
@@ -2148,12 +2332,11 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       const lojaRaw = get("loja");
       const receb = get("recebimento");
       const vlRaw = get("vl");
+      let obsRaw = get("obs");
+      if (isMoneyLikeText(obsRaw)) obsRaw = "";
 
-      // Interrompe se encontrar um banner/título de outra seção não mapeada (célula única sem contrato/loja/data/VL)
-      if (nonEmpty.length === 1 && !contrato && !lojaRaw && !receb && !vlRaw) {
-        if (blockItems > 0) break;
-        continue;
-      }
+      // Para SEMPRE se encontrar um título/banner de outra seção não mapeada (célula única sem dados de obra)
+      if (nonEmpty.length === 1 && !contrato && !lojaRaw && !receb && !vlRaw) break;
 
       if (!cliente && !contrato) continue;
 
@@ -2184,11 +2367,11 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
         previsaoTermino: get("previsaoTermino"),
         vl: vlRaw,
         sper: get("sper"),
-        obs: get("obs")
+        obs: obsRaw
       });
     }
     a.extractedCount = blockItems;
-    a.rowSpan = firstRowUsed > 0 ? `L${firstRowUsed}-L${lastRowUsed}` : "vazio";
+    a.rowSpan = firstRowUsed > 0 ? `L${firstRowUsed}-L${lastRowUsed}` : "0 obras";
   }
 
   return { items, anchors };
@@ -2209,32 +2392,32 @@ async function refreshData() {
     diagLines.push(`Blocos Fonte 1: ${parsed1.anchors.map(a => `${a.bucketId} (${a.extractedCount} itens, ${a.rowSpan}, C${a.startCol+1}-C${a.endCol+1})`).join(" | ") || "nenhum"}`);
 
     let allItems = [...parsed1.items];
-    const hasGalpao = allItems.some(i => i.stage === "galpao");
-    const hasOther = allItems.some(i => i.stage !== "galpao");
+    let foundAnyAnchor = parsed1.anchors.length > 0;
 
-    const secondUrlToTry = url2 || ((!hasGalpao || !hasOther) ? SECONDARY_AUTO_FALLBACK_URL : "");
-    if (secondUrlToTry) {
+    if (url2) {
       try {
-        const res2 = await fetchMatrixFromUrl(secondUrlToTry);
+        const res2 = await fetchMatrixFromUrl(url2);
         const parsed2 = parseCastObrasMatrix(res2.matrix, allItems.length + 1);
-        const existingStages = new Set(allItems.map(i => i.stage));
-        const extraItems = parsed2.items.filter(i => !existingStages.has(i.stage) || Boolean(url2));
-        if (extraItems.length) {
-          allItems = [...allItems, ...extraItems];
+        if (parsed2.anchors.length > 0) foundAnyAnchor = true;
+        if (parsed2.items.length) {
+          allItems = [...allItems, ...parsed2.items];
         }
-        diagLines.push(`Fonte 2 (${res2.via}): ${extraItems.length} obras | Blocos: ${parsed2.anchors.map(a => `${a.bucketId} (${a.extractedCount}, ${a.rowSpan})`).join(" | ") || "nenhum"}`);
+        diagLines.push(`Fonte 2 (${res2.via}): ${parsed2.items.length} obras | Blocos: ${parsed2.anchors.map(a => `${a.bucketId} (${a.extractedCount}, ${a.rowSpan})`).join(" | ") || "nenhum"}`);
       } catch (e2) {
         diagLines.push(`Fonte 2 não utilizada: ${e2.message}`);
       }
     }
 
-    const galpaoList = allItems.filter(i => i.stage === "galpao");
-    const galpaoPreview = galpaoList.length
-      ? `Galpão (${galpaoList.length}): ` + galpaoList.slice(0, 8).map(g => `${g.cliente} (${g.contrato})`).join(", ") + (galpaoList.length > 8 ? ` ... +${galpaoList.length - 8} itens` : "")
-      : "Galpão: 0 itens";
-    lastDiagText = [...diagLines, galpaoPreview].join("\n");
+    for (const b of BUCKETS) {
+      const list = allItems.filter(i => i.stage === b.id);
+      const preview = list.length
+        ? list.map(o => `${o.cliente}${o.montador ? " [" + o.montador + "]" : ""}${o.loja ? " (" + o.loja + ")" : ""}`).join(", ")
+        : "nenhuma obra";
+      diagLines.push(`• ${b.short} (${list.length}): ${preview}`);
+    }
+    lastDiagText = diagLines.join("\n");
 
-    if (allItems.length > 0) {
+    if (foundAnyAnchor) {
       obras = allItems;
       const nowStr = new Intl.DateTimeFormat("pt-BR", {
         hour: "2-digit", minute: "2-digit", second: "2-digit"
@@ -2247,7 +2430,7 @@ async function refreshData() {
     }
   } catch (err) {
     lastDiagText = `Erro ao ler planilha: ${err.message}`;
-    document.getElementById("refreshStatus").textContent = "Nova tentativa de atualização em 20 s";
+    document.getElementById("refreshStatus").textContent = "Sem conexão com a planilha • Tentando em 20 s";
     renderAll();
   }
 }
@@ -2454,10 +2637,38 @@ function renderMontadorAvatarHtml(name, variant = "card") {
   return `<span class="${cls}" aria-hidden="true">${escapeHtml(getInitials(name))}</span>`;
 }
 
+/* LOGOS DAS LOJAS (EMBUTIDOS NO PAINEL — SELECT vs CAST MÓVEIS PARA MATRIZ E FILIAL) */
+const LOJA_LOGOS = {"SELECT": "data:image/png;base64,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", "CAST": "data:image/png;base64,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"};
+
+function getLojaLogoInfo(loja, stage = "") {
+  const n = normalize(loja);
+  if (n.includes("SELECT") || (!n && stage === "montagem_select")) {
+    return { src: LOJA_LOGOS.SELECT, brand: "CAST Select", unitLabel: loja || "SELECT", unitClass: "u-select", imgClass: "is-select" };
+  }
+  if (n.includes("FILIAL") || n.includes("MOVEIS II") || n.includes("SHOPPING") || (!n && stage === "montagem_filial")) {
+    return { src: LOJA_LOGOS.CAST, brand: "CAST Móveis", unitLabel: loja || "FILIAL", unitClass: "u-filial", imgClass: "is-cast" };
+  }
+  if (n.includes("MATRIZ") || n.includes("CAST") || n.includes("DECORACOES") || (!n && stage === "montagem_matriz")) {
+    return { src: LOJA_LOGOS.CAST, brand: "CAST Móveis", unitLabel: loja || "MATRIZ", unitClass: "u-matriz", imgClass: "is-cast" };
+  }
+  return null;
+}
+
 function renderOverviewCardHtml(item, bucket) {
   const isGalpao = item.stage === "galpao";
+  const logoInfo = getLojaLogoInfo(item.loja, item.stage);
+  const miniLogoHtml = logoInfo
+    ? `<img class="ov-loja-logo" src="${logoInfo.src}" alt="${escapeHtml(logoInfo.brand)}" title="${escapeHtml(logoInfo.brand)} — ${escapeHtml(logoInfo.unitLabel)}">`
+    : "";
+
+  let galpaoRightHtml = "";
+  if (isGalpao && item.loja) {
+    galpaoRightHtml = logoInfo
+      ? `<span class="ov-loja-wrap">${miniLogoHtml}<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span></span>`
+      : `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+  }
   const rightPill = isGalpao
-    ? (item.loja ? `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>` : "")
+    ? galpaoRightHtml
     : (item.stage === "aguardando" && item.loja
         ? `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`
         : (item.previsaoTermino
@@ -2468,9 +2679,9 @@ function renderOverviewCardHtml(item, bucket) {
   if (isGalpao) {
     footLeftHtml = `<span class="ov-foot-main">${escapeHtml(item.liberacao || "No depósito")}</span>`;
   } else if (item.montador) {
-    footLeftHtml = `<span class="ov-person">${renderMontadorAvatarHtml(item.montador, "ov")}<span class="ov-foot-main">${escapeHtml(item.montador)}</span></span>`;
+    footLeftHtml = `<span class="ov-person">${miniLogoHtml}${renderMontadorAvatarHtml(item.montador, "ov")}<span class="ov-foot-main">${escapeHtml(item.montador)}</span></span>`;
   } else {
-    footLeftHtml = `<span class="ov-foot-main pending">A escalar</span>`;
+    footLeftHtml = `<span class="ov-person">${miniLogoHtml}<span class="ov-foot-main pending">A escalar</span></span>`;
   }
 
   const footRight = item.vl
@@ -2496,40 +2707,67 @@ function renderCardHtml(item, bucket) {
   const isMontagem = item.stage.startsWith("montagem_");
 
   let rightBadges = "";
+  let montadorStackHtml = "";
+
+  const logoInfo = getLojaLogoInfo(item.loja, item.stage);
+
   if (isGalpao) {
     if (item.liberacao) {
       const libCls = normalize(item.liberacao).includes("LIBERAD") ? "pill-green" : "pill-amber";
       rightBadges += `<span class="pill-tag ${libCls}">${escapeHtml(item.liberacao)}</span>`;
     }
-    if (item.loja) {
+    if (logoInfo) {
+      montadorStackHtml = `
+        <div class="loja-logo-stack" title="${escapeHtml(logoInfo.brand)} — ${escapeHtml(logoInfo.unitLabel)}">
+          <img class="loja-logo-img ${logoInfo.imgClass}" src="${logoInfo.src}" alt="${escapeHtml(logoInfo.brand)}">
+          <span class="loja-logo-unit ${logoInfo.unitClass}">${escapeHtml(logoInfo.unitLabel)}</span>
+        </div>`;
+    } else if (item.loja) {
       rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
     }
-  } else if (item.stage === "aguardando") {
-    if (item.loja) {
-      rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+  } else {
+    if (item.stage === "aguardando") {
+      if (!logoInfo && item.loja) {
+        rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+      }
+      if (item.inicioMontagem) {
+        rightBadges += `<span class="pill-tag pill-green">Início: ${escapeHtml(item.inicioMontagem)}</span>`;
+      }
+      if (item.previsaoTermino) {
+        rightBadges += `<span class="pill-tag pill-amber">Prev: ${escapeHtml(item.previsaoTermino)}</span>`;
+      }
+    } else if (isMontagem) {
+      if (item.inicioMontagem) {
+        rightBadges += `<span class="pill-tag pill-green">Início: ${escapeHtml(item.inicioMontagem)}</span>`;
+      }
+      if (item.previsaoTermino) {
+        rightBadges += `<span class="pill-tag pill-amber">Prev: ${escapeHtml(item.previsaoTermino)}</span>`;
+      }
     }
-  } else if (isMontagem) {
-    if (item.inicioMontagem) {
-      rightBadges += `<span class="pill-tag pill-green">Início: ${escapeHtml(item.inicioMontagem)}</span>`;
-    }
-    if (item.previsaoTermino) {
-      rightBadges += `<span class="pill-tag pill-amber">Prev: ${escapeHtml(item.previsaoTermino)}</span>`;
-    }
-  }
 
-  let montadorStackHtml = "";
-  if (!isGalpao) {
     const hasMont = Boolean(item.montador);
     const mCls = hasMont ? "assigned" : "pending";
     const avatarHtml = hasMont
       ? renderMontadorAvatarHtml(item.montador, "card")
       : `<span class="montador-initials pending" aria-hidden="true">?</span>`;
     const mLabel = hasMont ? item.montador : "A escalar";
-    montadorStackHtml = `
+
+    const montBoxHtml = `
       <div class="montador-stack" title="Montador: ${escapeHtml(mLabel)}">
         ${avatarHtml}
         <span class="montador-name ${mCls}">${escapeHtml(mLabel)}</span>
       </div>`;
+
+    if (logoInfo) {
+      const logoBoxHtml = `
+        <div class="loja-logo-stack compact" title="${escapeHtml(logoInfo.brand)} — ${escapeHtml(logoInfo.unitLabel)}">
+          <img class="loja-logo-img ${logoInfo.imgClass}" src="${logoInfo.src}" alt="${escapeHtml(logoInfo.brand)}">
+          <span class="loja-logo-unit ${logoInfo.unitClass}">${escapeHtml(logoInfo.unitLabel)}</span>
+        </div>`;
+      montadorStackHtml = `<div class="card-media-pair">${logoBoxHtml}${montBoxHtml}</div>`;
+    } else {
+      montadorStackHtml = montBoxHtml;
+    }
   }
 
   // Campos principais ampliados para preencher bem o card: Recebimento, Entrega e Volumes
@@ -3073,6 +3311,21 @@ function openDetailModal(uid) {
             </div>
           </div>
         </div>`;
+    }
+    if (k === "Loja / Unidade") {
+      const logoInfo = getLojaLogoInfo(v, item.stage);
+      if (logoInfo) {
+        return `
+          <div class="detail-item full">
+            <div class="detail-montador-card">
+              <img class="detail-loja-logo" src="${logoInfo.src}" alt="${escapeHtml(logoInfo.brand)}">
+              <div>
+                <div class="detail-label">${escapeHtml(k)}</div>
+                <div class="detail-val" style="font-size:19px">${escapeHtml(v)}</div>
+              </div>
+            </div>
+          </div>`;
+      }
     }
     return `
       <div class="detail-item ${String(v).length > 36 || k === "Observações" ? "full" : ""}">
