@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Status de Obras | CAST Móveis Planejados</title>
+<style>
+  :root {
+    --bg: #07101e;
+    --bg-grad: radial-gradient(circle at 10% 8%, rgba(82, 214, 232, 0.10), transparent 36%),
+               radial-gradient(circle at 90% 10%, rgba(109, 158, 255, 0.10), transparent 38%),
+               radial-gradient(circle at 50% 100%, rgba(79, 209, 161, 0.06), transparent 45%),
+               #07101e;
+    --panel: rgba(15, 28, 47, 0.90);
+    --card: #16263d;
+    --card-hover: #1d3250;
+    --card-focus: #1f3759;
+    --text: #f5f8fc;
+    --muted: #a6b6cc;
+    --line: rgba(255, 255, 255, 0.12);
+    --cyan: #52d6e8;
+    --blue: #6d9eff;
+    --amber: #ffc857;
+    --green: #4fd1a1;
+    --purple: #b59cff;
+    --red: #ff7b7b;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-grad);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.tv-idle { cursor: none; }
+
+  .app {
+    width: 100vw;
+    height: 100vh;
+    padding: clamp(10px, 1.2vh, 20px) clamp(14px, 1.5vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1vh, 14px);
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex: none;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1vw, 16px);
+    min-width: 0;
+  }
+
+  .mark {
+    width: clamp(44px, 3.1vw, 60px);
+    height: clamp(44px, 3.1vw, 60px);
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #06111c;
+    font-weight: 900;
+    font-size: clamp(15px, 1.1vw, 21px);
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--cyan), #7da9ff);
+    box-shadow: 0 10px 28px rgba(82, 214, 232, 0.25);
+    flex: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(20px, 1.8vw, 34px);
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    margin-top: 3px;
+    font-size: clamp(11px, 0.88vw, 17px);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .right-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 0.9vw, 16px);
+    flex: none;
+  }
+
+  .live-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid var(--line);
+    color: #d7e3f4;
+    font-size: clamp(10px, 0.72vw, 13px);
+    letter-spacing: 0.07em;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+    flex: none;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .ctrl-btn {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 10px;
+    color: var(--text);
+    background: #16263d;
+    font: inherit;
+    font-size: clamp(10px, 0.72vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .ctrl-btn:hover {
+    background: #223857;
+    border-color: rgba(82, 214, 232, 0.45);
+  }
+
+  .ctrl-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(82, 214, 232, 0.12);
+  }
+
+  .ctrl-btn.paused {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(255, 200, 87, 0.12);
+  }
+
+  .refresh-status {
+    color: var(--muted);
+    font-size: clamp(10px, 0.66vw, 12px);
+  }
+
+  .datebox {
+    text-align: right;
+    min-width: clamp(135px, 9.5vw, 195px);
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+
+  .time {
+    font-size: clamp(24px, 1.95vw, 38px);
+    font-weight: 850;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .date {
+    color: var(--muted);
+    font-size: clamp(11px, 0.78vw, 14px);
+    margin-top: 3px;
+    text-transform: capitalize;
+  }
+
+  /* KPI SUMMARY */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(8px, 0.75vw, 13px);
+    flex: none;
+  }
+
+  .metric {
+    background: linear-gradient(135deg, #13233a, #0f1b2d);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: clamp(8px, 0.9vh, 13px) clamp(11px, 0.95vw, 16px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+  }
+
+  .metric:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.25);
+    background: linear-gradient(135deg, #182c48, #122137);
+  }
+
+  .metric.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.35);
+  }
+
+  .metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .metric-label {
+    color: var(--muted);
+    font-size: clamp(11px, 0.8vw, 14px);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .metric-val-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .metric-value {
+    font-size: clamp(23px, 1.9vw, 36px);
+    line-height: 1;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-vl {
+    font-size: clamp(10px, 0.72vw, 13px);
+    color: #b7c8de;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .metric-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: clamp(10px, 0.7vw, 12px);
+    color: #9bb0ca;
+    font-weight: 600;
+  }
+
+  .unit-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .unit-pill {
+    padding: 2px 6px;
+    border-radius: 99px;
+    font-size: clamp(9px, 0.65vw, 12px);
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .dist-bar {
+    height: 8px;
+    width: 100%;
+    border-radius: 99px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 4px 0 2px;
+  }
+
+  .dist-seg { height: 100%; transition: width 0.35s ease; }
+
+  /* INTERACTIVE FILTER BAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex: none;
+    flex-wrap: wrap;
+  }
+
+  body.tv-clean .toolbar { display: none; }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 210px;
+    max-width: 370px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 7px 32px 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(16, 29, 48, 0.92);
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(11px, 0.78vw, 14px);
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(82, 214, 232, 0.18);
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    display: none;
+  }
+
+  .search-clear.show { display: block; }
+
+  .filter-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: rgba(22, 38, 61, 0.78);
+    color: #c8d6e8;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font: inherit;
+    font-size: clamp(10px, 0.72vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .chip:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+  .chip.active {
+    background: rgba(82, 214, 232, 0.16);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .sort-select {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 6px 9px;
+    background: #16263d;
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(10px, 0.72vw, 13px);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  /* SPOTLIGHT ROTATIVO */
+  .spotlight {
+    background: linear-gradient(90deg, rgba(22, 39, 64, 0.96), rgba(16, 30, 50, 0.94));
+    border: 1px solid rgba(82, 214, 232, 0.28);
+    border-radius: 12px;
+    padding: clamp(7px, 0.8vh, 12px) clamp(13px, 1.1vw, 20px);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: clamp(11px, 1vw, 20px);
+    position: relative;
+    overflow: hidden;
+    flex: none;
+  }
+
+  .spotlight-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--blue), var(--green));
+    transition: width 0.25s linear;
+  }
+
+  .spot-badge {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: clamp(10px, 0.95vw, 16px);
+    border-right: 1px solid var(--line);
+    min-width: clamp(170px, 12.5vw, 245px);
+  }
+
+  .spot-kicker {
+    font-size: clamp(9px, 0.65vw, 12px);
+    font-weight: 850;
+    letter-spacing: 0.09em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .spot-stage {
+    font-size: clamp(12px, 0.88vw, 16px);
+    font-weight: 850;
+    color: var(--text);
+  }
+
+  .spot-main { min-width: 0; }
+
+  .spot-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  .spot-id {
+    font-size: clamp(10px, 0.74vw, 13px);
+    font-weight: 800;
+    color: #cfe0f5;
+    background: rgba(255, 255, 255, 0.09);
+    padding: 2px 8px;
+    border-radius: 6px;
+    flex: none;
+  }
+
+  .spot-title {
+    font-size: clamp(15px, 1.15vw, 22px);
+    font-weight: 850;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spot-detail {
+    font-size: clamp(11px, 0.82vw, 15px);
+    color: #c5d3e5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spot-side {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1vw, 20px);
+    padding-left: clamp(10px, 0.95vw, 16px);
+    border-left: 1px solid var(--line);
+  }
+
+  .spot-stat-label {
+    font-size: clamp(9px, 0.62vw, 11px);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8ea1ba;
+    margin-bottom: 2px;
+  }
+
+  .spot-stat-val {
+    font-size: clamp(12px, 0.88vw, 16px);
+    font-weight: 800;
+    color: var(--text);
+    max-width: 210px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* STAGE GROUP BAR + BOARD */
+  .board-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .macro-groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr 3fr;
+    gap: clamp(8px, 0.75vw, 13px);
+    flex: none;
+  }
+
+  .macro-pill {
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: clamp(9px, 0.7vw, 12px);
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--line);
+    background: rgba(16, 29, 48, 0.78);
+  }
+
+  .board {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(8px, 0.75vw, 13px);
+  }
+
+  .board.cols-1 { grid-template-columns: 1fr; }
+  .board.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .column {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(9px, 0.85vw, 14px);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .column-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: clamp(7px, 0.75vh, 11px);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: clamp(7px, 0.75vh, 11px);
+    gap: 6px;
+    flex: none;
+  }
+
+  .column-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .column-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .column-title {
+    font-size: clamp(12px, 0.92vw, 17px);
+    font-weight: 850;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .column-sub {
+    display: block;
+    font-size: clamp(9px, 0.64vw, 12px);
+    color: var(--muted);
+    font-weight: 650;
+    margin-top: 2px;
+  }
+
+  .count {
+    font-size: clamp(12px, 0.85vw, 16px);
+    background: rgba(255, 255, 255, 0.1);
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .cards {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(7px, 0.8vh, 11px);
+    padding-right: 3px;
+    scroll-behavior: smooth;
+  }
+
+  .board.cols-1 .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    align-content: start;
+  }
+
+  .cards::-webkit-scrollbar { width: 4px; }
+  .cards::-webkit-scrollbar-thumb { background: #334761; border-radius: 10px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 4px solid var(--accent, var(--cyan));
+    border-radius: 11px;
+    padding: clamp(9px, 0.85vw, 14px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.17);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    flex: none;
+  }
+
+  .card:hover {
+    background: var(--card-hover);
+    transform: translateY(-1px);
+  }
+
+  .card.is-spotlight {
+    background: var(--card-focus);
+    border-color: rgba(82, 214, 232, 0.65);
+    border-left-color: var(--accent, var(--cyan));
+    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.3), 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .oc-badge {
+    color: #b4c8e0;
+    font-size: clamp(10px, 0.7vw, 12.5px);
+    letter-spacing: 0.05em;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.065);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .pill-tag {
+    font-size: clamp(9px, 0.66vw, 12px);
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  .pill-green  { color: #7af0c2; background: rgba(79, 209, 161, 0.15); border: 1px solid rgba(79, 209, 161, 0.28); }
+  .pill-amber  { color: #ffe094; background: rgba(255, 200, 87, 0.15); border: 1px solid rgba(255, 200, 87, 0.28); }
+  .pill-blue   { color: #a9cbff; background: rgba(109, 158, 255, 0.15); border: 1px solid rgba(109, 158, 255, 0.28); }
+  .pill-purple { color: #d6c7ff; background: rgba(181, 156, 255, 0.15); border: 1px solid rgba(181, 156, 255, 0.28); }
+  .pill-red    { color: #ffb3b3; background: rgba(255, 123, 123, 0.16); border: 1px solid rgba(255, 123, 123, 0.30); }
+
+  .client-name {
+    margin: 0 0 6px;
+    font-size: clamp(13px, 0.96vw, 17.5px);
+    font-weight: 850;
+    line-height: 1.22;
+    color: #ffffff;
+    word-break: break-word;
+  }
+
+  .montador-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.055);
+    font-size: clamp(10px, 0.74vw, 13.5px);
+  }
+
+  .montador-label {
+    color: #93a7c2;
+    font-weight: 700;
+    font-size: clamp(9px, 0.64vw, 11.5px);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .montador-name {
+    color: #ff9c9c;
+    font-weight: 850;
+    text-align: right;
+  }
+
+  .montador-name.assigned { color: #52d6e8; }
+  .montador-name.pending  { color: #ffc857; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .kv-label {
+    color: #8297b2;
+    font-size: clamp(8.5px, 0.6vw, 11px);
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .kv-val {
+    color: #e7effa;
+    font-size: clamp(10.5px, 0.74vw, 13.5px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .obs-box {
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: rgba(255, 200, 87, 0.13);
+    border: 1px solid rgba(255, 200, 87, 0.28);
+    color: #ffe3a1;
+    font-size: clamp(10px, 0.7vw, 12.5px);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .empty {
+    color: #7d90a8;
+    text-align: center;
+    padding: 26px 10px;
+    font-size: clamp(12px, 0.85vw, 15px);
+    line-height: 1.5;
+  }
+
+  /* CAROUSEL TV INDICATOR */
+  .tv-slide-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: rgba(16, 29, 48, 0.92);
+    border: 1px solid rgba(82, 214, 232, 0.3);
+    flex: none;
+  }
+
+  .tv-slide-bar.show { display: flex; }
+  .slide-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  .slide-tab {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 99px;
+    font: inherit;
+    font-size: clamp(10px, 0.75vw, 13.5px);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .slide-tab.active {
+    background: rgba(82, 214, 232, 0.18);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  /* FOOTER */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #8ea0b6;
+    font-size: clamp(10px, 0.7vw, 12.5px);
+    flex: none;
+  }
+
+  .cycle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .cycle b { color: #dce7f5; font-weight: 750; }
+  .sep { color: #4d6179; }
+
+  .tag {
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    padding: 4px 10px;
+    border-radius: 99px;
+    color: #bdd0e6;
+    font-weight: 600;
+  }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 8, 17, 0.8);
+    display: none;
+    place-items: center;
+    z-index: 999;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal {
+    width: min(740px, 95vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #112036;
+    border: 1px solid rgba(82, 214, 232, 0.35);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+  }
+
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal p { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  .modal input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: #091322;
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    margin-bottom: 11px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .detail-item {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .detail-item.full { grid-column: 1 / -1; }
+
+  .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #8ea5c2;
+    margin-bottom: 4px;
+    font-weight: 750;
+  }
+
+  .detail-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    word-break: break-word;
+  }
+
+  .diag-box {
+    background: #081220;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: #b7c8de;
+    max-height: 200px;
+    overflow: auto;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 1200px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .macro-groups { display: none; }
+    .board { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+    .spotlight { grid-template-columns: 1fr; }
+    .spot-badge, .spot-side { border: none; padding: 0; }
+    .column { min-height: 320px; }
+  }
+
+  @media (max-width: 720px) {
+    .topbar { flex-direction: column; align-items: flex-start; }
+    .right-head { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .summary { grid-template-columns: 1fr; }
+    .board, .board.cols-3 { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .footer { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">CAST</div>
+      <div>
+        <h1>Status das Obras</h1>
+        <div class="subtitle">CAST Móveis Planejados <span style="color:#52677f">•</span> Galpão, Entregas e Montagens em Andamento</div>
+      </div>
+    </div>
+
+    <div class="right-head">
+      <div class="live-pill" id="liveBadge"><span class="dot"></span> CONECTANDO PLANILHA...</div>
+
+      <div class="controls">
+        <div class="btn-group">
+          <button class="ctrl-btn" id="viewModeBtn" type="button" onclick="toggleViewMode()">📺 Modo TV 3 Etapas</button>
+          <button class="ctrl-btn" id="playPauseBtn" type="button" onclick="toggleRotation()">⏸ Pausar</button>
+          <button class="ctrl-btn" id="cleanModeBtn" type="button" onclick="toggleCleanMode()">✨ Modo TV limpo</button>
+          <button class="ctrl-btn" type="button" onclick="refreshData()">↻ Atualizar</button>
+          <button class="ctrl-btn" type="button" onclick="toggleFullscreen()">⛶ Tela cheia</button>
+          <button class="ctrl-btn" type="button" onclick="openConfigModal()">⚙ Planilha</button>
+        </div>
+        <div class="refresh-status" id="refreshStatus">Sincronização automática a cada 20 s</div>
+      </div>
+
+      <div class="datebox">
+        <div class="time" id="clock">--:--</div>
+        <div class="date" id="today">--</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="toolbar" id="toolbar">
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text" placeholder="Buscar cliente, contrato, montador, loja ou observação..." oninput="onSearchInput()">
+      <button class="search-clear" id="searchClear" type="button" onclick="clearSearch()">✕</button>
+    </div>
+
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-filter="all" onclick="setFilter('all')">Todas</button>
+      <button class="chip" data-filter="galpao" onclick="setFilter('galpao')">Galpão</button>
+      <button class="chip" data-filter="aguardando" onclick="setFilter('aguardando')">Aguardando Montagem</button>
+      <button class="chip" data-filter="montagem_all" onclick="setFilter('montagem_all')">Todas Montagens</button>
+      <button class="chip" data-filter="montagem_matriz" onclick="setFilter('montagem_matriz')">Matriz</button>
+      <button class="chip" data-filter="montagem_select" onclick="setFilter('montagem_select')">Select</button>
+      <button class="chip" data-filter="montagem_filial" onclick="setFilter('montagem_filial')">Filial</button>
+    </div>
+
+    <select class="sort-select" id="sortSelect" onchange="onSortChange()">
+      <option value="sheet">Ordem da planilha</option>
+      <option value="alpha">Cliente (A → Z)</option>
+      <option value="vl">Maior Volume (VL)</option>
+      <option value="date">Data (mais antiga)</option>
+    </select>
+  </section>
+
+  <section class="spotlight" id="spotlight" aria-label="Obra em destaque">
+    <div class="spot-badge">
+      <span class="spot-kicker" id="spotKicker">● PASSANDO NA TV</span>
+      <span class="spot-stage" id="spotStage">Carregando...</span>
+    </div>
+    <div class="spot-main">
+      <div class="spot-title-row">
+        <span class="spot-id" id="spotId">--</span>
+        <span class="spot-title" id="spotTitle">Carregando obras da planilha...</span>
+      </div>
+      <div class="spot-detail" id="spotDetail">Aguarde a sincronização...</div>
+    </div>
+    <div class="spot-side">
+      <div>
+        <div class="spot-stat-label" id="spotSideLabel1">Montador / Loja</div>
+        <div class="spot-stat-val" id="spotSideVal1">--</div>
+      </div>
+      <div>
+        <div class="spot-stat-label" id="spotSideLabel2">Entrega / Receb.</div>
+        <div class="spot-stat-val" id="spotSideVal2">--</div>
+      </div>
+      <div>
+        <div class="spot-stat-label" id="spotSideLabel3">VL / Valor</div>
+        <div class="spot-stat-val" id="spotSideVal3">--</div>
+      </div>
+    </div>
+    <div class="spotlight-progress" id="spotProgress"></div>
+  </section>
+
+  <div class="tv-slide-bar" id="tvSlideBar">
+    <div class="slide-tabs">
+      <button class="slide-tab active" data-slide="0" onclick="jumpSlide(0)">1. Planejados no Galpão</button>
+      <button class="slide-tab" data-slide="1" onclick="jumpSlide(1)">2. Entregues Aguardando Montagens</button>
+      <button class="slide-tab" data-slide="2" onclick="jumpSlide(2)">3. Montagens em Andamento (Matriz • Select • Filial)</button>
+    </div>
+    <span style="color:var(--muted);font-size:12px;font-weight:700" id="slideCountdown">Próxima etapa em 15 s</span>
+  </div>
+
+  <div class="board-wrap">
+    <div class="macro-groups" id="macroGroups">
+      <div class="macro-pill" style="color:var(--cyan);border-color:rgba(82,214,232,.25)">
+        <span>1 • Planejados no Galpão</span><span id="macroCount1">0</span>
+      </div>
+      <div class="macro-pill" style="color:var(--amber);border-color:rgba(255,200,87,.25)">
+        <span>2 • Entregues Aguardando Montagens</span><span id="macroCount2">0</span>
+      </div>
+      <div class="macro-pill" style="color:var(--green);border-color:rgba(79,209,161,.25)">
+        <span>3 • Montagens em Andamento (Matriz • Select • Filial)</span><span id="macroCount3">0</span>
+      </div>
+    </div>
+
+    <main class="board" id="board"></main>
+  </div>
+
+  <footer class="footer">
+    <div class="cycle">
+      <span><b>FLUXO DE OBRAS</b></span><span class="sep">›</span>
+      <span>Planejados no Galpão</span><span class="sep">›</span>
+      <span>Entregues Aguardando Montagem</span><span class="sep">›</span>
+      <span>Montagens em Andamento (Matriz / Select / Filial)</span>
+    </div>
+    <div class="tag">PLANILHA PUBLICADA • ATUALIZAÇÃO AUTOMÁTICA 20s • CLIQUE NO CARD PARA DETALHES</div>
+  </footer>
+</div>
+
+<!-- MODAL DETALHES DA OBRA -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <div id="detailStageBadge" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px"></div>
+        <h2 id="detailTitle">Detalhes da Obra</h2>
+      </div>
+      <button class="ctrl-btn" type="button" onclick="closeDetailModal()">✕ Fechar</button>
+    </div>
+    <div class="detail-grid" id="detailGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAÇÃO E DIAGNÓSTICO -->
+<div class="modal-backdrop" id="configModal" onclick="if(event.target===this) closeConfigModal()">
+  <div class="modal">
+    <h2>Planilha Publicada e Diagnóstico</h2>
+    <p>
+      Link principal conectado à aba publicada (<code>gid=1377885945</code>). Se a tabela <b>PLANEJADOS NO GALPÃO</b> estiver publicada em uma segunda aba separada, cole o link dela no campo opcional abaixo.
+    </p>
+    <div class="detail-label">Link principal (publicado na web)</div>
+    <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml?gid=...">
+    <div class="detail-label">Link secundário (opcional — ex.: aba Planejados no Galpão se separada)</div>
+    <input type="text" id="sheetUrlInput2" placeholder="Opcional — deixe em branco se tudo estiver na mesma aba">
+    <div class="detail-label">Diagnóstico da última leitura</div>
+    <div class="diag-box" id="diagBox">Aguardando leitura...</div>
+    <div class="modal-actions">
+      <button class="ctrl-btn" type="button" onclick="resetSheetUrls()">Restaurar padrão</button>
+      <button class="ctrl-btn" type="button" onclick="closeConfigModal()">Cancelar</button>
+      <button class="ctrl-btn active" type="button" onclick="saveSheetUrls()">Salvar e Reconectar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_PUBLISHED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS6_YofEFYjlIH0-YHSLIgrHUQySqlU6s661S618bk0iVO6qdGqn7vS--V_smy1OCXrgCs4IrJMEP-w/pubhtml?gid=1377885945&single=true";
+const SECONDARY_AUTO_FALLBACK_URL = "https://docs.google.com/spreadsheets/d/1jajiFLZMzXpgPiW_CPaTcWQ8hLVNizZ72xABFkbw0TE/edit?gid=1038532423#gid=1038532423";
+const STORAGE_KEY_1 = "cast_status_obras_pub_url_v2";
+const STORAGE_KEY_2 = "cast_status_obras_pub_url2_v2";
+
+const BUCKETS = [
+  { id: "galpao",          title: "Planejados no Galpão",           short: "Galpão",           group: 1, color: "#52d6e8", sub: "Depósito / liberação" },
+  { id: "aguardando",      title: "Entregues Aguardando Montagens", short: "Aguard. Montagem", group: 2, color: "#ffc857", sub: "Entregue no cliente" },
+  { id: "montagem_matriz", title: "Montagens em Andamento",         short: "Matriz",           group: 3, color: "#6d9eff", sub: "Unidade Matriz" },
+  { id: "montagem_select", title: "Montagens em Andamento",         short: "Select",           group: 3, color: "#b59cff", sub: "Unidade Select" },
+  { id: "montagem_filial", title: "Montagens em Andamento",         short: "Filial",           group: 3, color: "#4fd1a1", sub: "Unidade Filial" }
+];
+const BUCKET_MAP = Object.fromEntries(BUCKETS.map(b => [b.id, b]));
+
+// Snapshot de segurança caso a TV fique temporariamente sem internet (substituído assim que a planilha conectar)
+const FALLBACK_OBRAS = [
+  { uid:"fb_1", seq:1, stage:"galpao", cliente:"MAICO LIMA", contrato:"85801", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"1294", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+  { uid:"fb_2", seq:2, stage:"galpao", cliente:"QUEREN HAPUQUE", contrato:"168301", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"249", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+  { uid:"fb_3", seq:3, stage:"galpao", cliente:"RICHARD CARVALHO", contrato:"230201", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"236", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+  { uid:"fb_4", seq:4, stage:"galpao", cliente:"GABRIELA FIRMINO", contrato:"166503", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"123", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+  { uid:"fb_5", seq:5, stage:"galpao", cliente:"DANIELE DA SILVA", contrato:"273002", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"108", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+  { uid:"fb_6", seq:6, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"83401", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"28", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+  { uid:"fb_7", seq:7, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"87101", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"25", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
+
+  { uid:"fb_8",  seq:8,  stage:"aguardando", cliente:"HUGO LEONARDO", contrato:"88404", loja:"SELECT", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADIL", projetista:"", previsaoTermino:"", vl:"438", valor:"R$ 66.305,65", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_9",  seq:9,  stage:"aguardando", cliente:"POLLYANA VICTORIA", contrato:"290301", loja:"MATRIZ", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADEMIR XA", projetista:"", previsaoTermino:"", vl:"", valor:"", obs:"imkal", liberacao:"", sper:"" },
+  { uid:"fb_10", seq:10, stage:"aguardando", cliente:"CAROLINE HELENA", contrato:"12204", loja:"MATRIZ", recebimento:"01-12", entrega:"16-08", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"", valor:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_11", seq:11, stage:"aguardando", cliente:"ARTHUR AMORIM", contrato:"25001", loja:"SELECT", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"785", valor:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_12", seq:12, stage:"aguardando", cliente:"MAYARA APARECIDA", contrato:"46301", loja:"FILIAL", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"204", valor:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_13", seq:13, stage:"aguardando", cliente:"JEAN LUCAS BOSCARIOL", contrato:"47101", loja:"FILIAL", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"122", valor:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_14", seq:14, stage:"aguardando", cliente:"NEEMIAS DE PAULA", contrato:"88101", loja:"SELECT", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"238", valor:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_15", seq:15, stage:"aguardando", cliente:"ALISSON PEREIRA", contrato:"152004", loja:"MATRIZ", recebimento:"02-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"155", valor:"", obs:"", liberacao:"", sper:"" },
+
+  { uid:"fb_16", seq:16, stage:"montagem_matriz", cliente:"MARIA FERNANDA", contrato:"171801", loja:"MATRIZ", recebimento:"06-11", entrega:"12-11", inicioMontagem:"17/11", montador:"EDIVALDO", projetista:"", previsaoTermino:"27-11", vl:"271", valor:"R$ 17.311,25", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_17", seq:17, stage:"montagem_matriz", cliente:"DIEGO TADEU BONILLIA", contrato:"238401", loja:"MATRIZ", recebimento:"13-11", entrega:"20-11", inicioMontagem:"23/11", montador:"ADIL", projetista:"", previsaoTermino:"27-11", vl:"309", valor:"R$ 26.504,85", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_18", seq:18, stage:"montagem_matriz", cliente:"ANDERSON VITORINO", contrato:"265501", loja:"MATRIZ", recebimento:"06-11", entrega:"27-11", inicioMontagem:"", montador:"HEMERSON", projetista:"", previsaoTermino:"", vl:"625", valor:"R$ 57.155,63", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_19", seq:19, stage:"montagem_matriz", cliente:"DANIELLE DA SILVA RODRIGUES", contrato:"107601", loja:"MATRIZ", recebimento:"13-11", entrega:"25-11", inicioMontagem:"", montador:"DIEGO", projetista:"", previsaoTermino:"", vl:"401", valor:"R$ 60.823,18", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_20", seq:20, stage:"montagem_matriz", cliente:"DIRCE ROSA", contrato:"108401", loja:"MATRIZ", recebimento:"06-11", entrega:"19-11", inicioMontagem:"", montador:"JOSUÉ", projetista:"", previsaoTermino:"", vl:"149", valor:"R$ 17.109,47", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_21", seq:21, stage:"montagem_matriz", cliente:"SARA MARIA", contrato:"269001", loja:"MATRIZ", recebimento:"06-11", entrega:"25-11", inicioMontagem:"", montador:"EDIVALDO", projetista:"", previsaoTermino:"", vl:"28", valor:"R$ 2.787,10", obs:"", liberacao:"", sper:"" },
+
+  { uid:"fb_22", seq:22, stage:"montagem_select", cliente:"MARCIO CARLOS", contrato:"80502", loja:"SELECT", recebimento:"26-10", entrega:"03-11", inicioMontagem:"10/11", montador:"UAEKSON", projetista:"", previsaoTermino:"", vl:"660", valor:"R$ 48.449,99", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_23", seq:23, stage:"montagem_select", cliente:"LUIS GUSTAVO DINIZ SOARES / TATUI", contrato:"92301", loja:"SELECT", recebimento:"13-11", entrega:"25-11", inicioMontagem:"27/11", montador:"JUNINHO", projetista:"", previsaoTermino:"", vl:"374", valor:"R$ 40.375,00", obs:"", liberacao:"", sper:"" },
+
+  { uid:"fb_24", seq:24, stage:"montagem_filial", cliente:"BRUNO FERNANDES / SÓ A JOY", contrato:"74201", loja:"FILIAL", recebimento:"13-11", entrega:"24-11", inicioMontagem:"", montador:"MARCIEL", projetista:"", previsaoTermino:"", vl:"348", valor:"R$ 30.192,61", obs:"PAULO VAI CONVERSAR COM O MONTADOR", liberacao:"", sper:"" }
+];
+
+let obras = FALLBACK_OBRAS.slice();
+let activeFilter = "all";
+let searchQuery = "";
+let sortMode = "sheet";
+let viewMode = "kanban";
+let carouselSlide = 0;
+let isRotating = true;
+let spotlightIndex = 0;
+let spotlightElapsed = 0;
+let slideElapsed = 0;
+let lastDiagText = "Aguardando primeira sincronização...";
+
+const SPOTLIGHT_DURATION_MS = 10000;
+const SLIDE_DURATION_MS = 15000;
+const TICK_MS = 250;
+
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+const normalize = value => String(value ?? "")
+  .replace(/^\uFEFF/, "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/\s+/g, " ")
+  .trim()
+  .toUpperCase();
+
+function parseNumberVL(val) {
+  const clean = String(val || "").replace(/[^\d]/g, "");
+  return clean ? Number(clean) : 0;
+}
+
+function parseCurrencyBRL(val) {
+  const s = String(val || "").replace(/[^\d,.-]/g, "");
+  if (!s) return 0;
+  const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  const n = parseFloat(normalized);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function formatBRL(num) {
+  if (!num) return "";
+  return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+}
+
+function getSavedUrl1() { return localStorage.getItem(STORAGE_KEY_1) || DEFAULT_PUBLISHED_URL; }
+function getSavedUrl2() { return localStorage.getItem(STORAGE_KEY_2) || ""; }
+
+function parseSheetUrlInfo(rawUrl) {
+  const clean = String(rawUrl || "").trim();
+  const gidMatch = clean.match(/[?#&]gid=(\d+)/);
+  const gid = gidMatch ? gidMatch[1] : "";
+  const pubMatch = clean.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+  if (pubMatch) return { type: "pub", id: pubMatch[1], gid };
+  const idMatch = clean.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (idMatch) return { type: "std", id: idMatch[1], gid };
+  return null;
+}
+
+function parseCsvText(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (ch === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows;
+}
+
+function fetchCsvDirect(csvUrl) {
+  return fetch(`${csvUrl}${csvUrl.includes("?") ? "&" : "?"}_=${Date.now()}`, { cache: "no-store" })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    })
+    .then(text => {
+      if (!text || text.trim().startsWith("<!DOCTYPE") || text.trim().startsWith("<html")) {
+        throw new Error("Resposta HTML em vez de CSV");
+      }
+      return parseCsvText(text);
+    });
+}
+
+let gvizCounter = 0;
+function fetchGvizJsonp(gvizUrl) {
+  return new Promise((resolve, reject) => {
+    const cbName = `__castObrasCb_${++gvizCounter}_${Date.now()}`;
+    const script = document.createElement("script");
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Tempo limite GViz excedido"));
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      script.remove();
+      delete window[cbName];
+    }
+
+    window[cbName] = data => {
+      cleanup();
+      if (!data || !data.table) {
+        reject(new Error("Resposta GViz sem tabela"));
+        return;
+      }
+      const cols = data.table.cols || [];
+      const rows = (data.table.rows || []).map(row =>
+        cols.map((_, i) => {
+          const cell = row.c && row.c[i];
+          if (!cell) return "";
+          if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") return String(cell.f);
+          if (cell.v !== undefined && cell.v !== null) return String(cell.v);
+          return "";
+        })
+      );
+      const colLabels = cols.map(c => String(c.label || "").trim());
+      if (colLabels.some(Boolean)) {
+        // Caso o GViz tenha concatenado 2 linhas no label (ex: "PLANEJADOS NO GALPÃO LIBERAÇÃO FINANCEIRA"),
+        // preservamos os labels como linha 0 para o parser detectar os blocos!
+        resolve([colLabels, ...rows]);
+      } else {
+        resolve(rows);
+      }
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Erro ao carregar JSONP GViz"));
+    };
+
+    const sep = gvizUrl.includes("?") ? "&" : "?";
+    script.src = `${gvizUrl}${sep}tqx=out:json;responseHandler:${cbName}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchMatrixFromUrl(rawUrl) {
+  const info = parseSheetUrlInfo(rawUrl);
+  if (!info) throw new Error("URL de planilha inválida");
+
+  const attempts = [];
+  if (info.type === "pub") {
+    const gidQ = info.gid ? `gid=${info.gid}&single=true&` : "";
+    const csvUrl = `https://docs.google.com/spreadsheets/d/e/${info.id}/pub?${gidQ}output=csv`;
+    const gvizBase = `https://docs.google.com/spreadsheets/d/e/${info.id}/gviz/tq${info.gid ? `?gid=${info.gid}` : ""}`;
+    attempts.push({ name: "CSV publicado", fn: () => fetchCsvDirect(csvUrl) });
+    attempts.push({ name: "GViz publicado (headers=0)", fn: () => fetchGvizJsonp(`${gvizBase}${gvizBase.includes("?") ? "&" : "?"}headers=0`) });
+    attempts.push({ name: "GViz publicado", fn: () => fetchGvizJsonp(gvizBase) });
+  } else {
+    const gidQ = info.gid ? `gid=${info.gid}` : "";
+    const gvizBase = `https://docs.google.com/spreadsheets/d/${info.id}/gviz/tq${gidQ ? `?${gidQ}` : ""}`;
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${info.id}/export?format=csv${gidQ ? `&${gidQ}` : ""}`;
+    attempts.push({ name: "GViz padrão (headers=0)", fn: () => fetchGvizJsonp(`${gvizBase}${gvizBase.includes("?") ? "&" : "?"}headers=0`) });
+    attempts.push({ name: "GViz padrão", fn: () => fetchGvizJsonp(gvizBase) });
+    attempts.push({ name: "CSV export", fn: () => fetchCsvDirect(csvUrl) });
+  }
+
+  let lastErr = null;
+  for (const att of attempts) {
+    try {
+      const matrix = await att.fn();
+      if (matrix && matrix.length) {
+        return { matrix, via: att.name };
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("Não foi possível ler a planilha.");
+}
+
+/* ============================================================================
+   PARSER 2D ESPECÍFICO PARA OS 5 BLOCOS DA PLANILHA CAST
+   Suporta blocos empilhados verticalmente, lado a lado, células mescladas ou
+   títulos centralizados em colunas internas (ex.: PLANEJADOS NO GALPÃO na col C).
+   ============================================================================ */
+function detectSectionBanner(cellText) {
+  const t = normalize(cellText);
+  if (!t || t.length < 6) return null;
+  if (t.includes("PLANEJADOS NO GALPAO") || t.includes("PLANEJADO NO GALPAO") || t === "GALPAO") {
+    return "galpao";
+  }
+  if (t.includes("ENTREGUES AGUARDANDO") || (t.includes("AGUARDANDO") && t.includes("MONTAG"))) {
+    return "aguardando";
+  }
+  if (t.includes("MONTAG") && t.includes("MATRIZ")) return "montagem_matriz";
+  if (t.includes("MONTAG") && t.includes("SELECT")) return "montagem_select";
+  if (t.includes("MONTAG") && t.includes("FILIAL")) return "montagem_filial";
+  if (t.includes("ANDAMENTO") && t.includes("MATRIZ")) return "montagem_matriz";
+  if (t.includes("ANDAMENTO") && t.includes("SELECT")) return "montagem_select";
+  if (t.includes("ANDAMENTO") && t.includes("FILIAL")) return "montagem_filial";
+  return null;
+}
+
+function isClienteHeaderCell(val) {
+  const t = normalize(val);
+  return t === "CLIENTE" || t.endsWith(" CLIENTE") || t === "CLIENTES";
+}
+
+function buildColumnMapFromHeaders(headerSlice, bucketId) {
+  const map = {};
+  headerSlice.forEach((rawH, idx) => {
+    const h = normalize(rawH);
+    if (!h) return;
+    if (h === "CLIENTE" || h.endsWith(" CLIENTE")) map.cliente = idx;
+    else if (h.includes("CONTRATO") || h === "OC") map.contrato = idx;
+    else if (h.includes("LIBERACAO")) map.liberacao = idx;
+    else if (h.includes("RECEBIMENTO")) map.recebimento = idx;
+    else if (h.includes("LOJA")) map.loja = idx;
+    else if (h.includes("ENTREGA")) map.entrega = idx;
+    else if (h.includes("INICIO")) map.inicioMontagem = idx;
+    else if (h.includes("MONTADOR")) map.montador = idx;
+    else if (h.includes("PROJETISTA")) map.projetista = idx;
+    else if (h.includes("PREVISAO") || h.includes("TERMINO")) map.previsaoTermino = idx;
+    else if (h === "VL" || h === "VI" || h.includes("VOLUME")) map.vl = idx;
+    else if (h === "S/PER" || h.includes("S/PER") || h.includes("SPER")) map.sper = idx;
+    else if (h.includes("VALOR")) map.valor = idx;
+    else if (h.includes("OBSERVA") || h === "OBS") map.obs = idx;
+  });
+
+  // Fallback posicional exato caso algum cabeçalho tenha sido omitido pelo GViz
+  if (bucketId === "galpao") {
+    if (map.cliente === undefined) map.cliente = 0;
+    if (map.contrato === undefined) map.contrato = 1;
+    if (map.liberacao === undefined) map.liberacao = 2;
+    if (map.recebimento === undefined) map.recebimento = 3;
+    if (map.loja === undefined) map.loja = 4;
+    if (map.vl === undefined) map.vl = 5;
+    if (map.sper === undefined) map.sper = 6;
+  } else {
+    if (map.cliente === undefined) map.cliente = 0;
+    if (map.contrato === undefined) map.contrato = 1;
+    if (map.loja === undefined) map.loja = 2;
+    if (map.recebimento === undefined) map.recebimento = 3;
+    if (map.entrega === undefined) map.entrega = 4;
+    if (map.inicioMontagem === undefined) map.inicioMontagem = 5;
+    if (map.montador === undefined) map.montador = 6;
+    if (map.projetista === undefined) map.projetista = 7;
+    if (map.previsaoTermino === undefined) map.previsaoTermino = 8;
+    if (map.vl === undefined) map.vl = 9;
+    if (map.valor === undefined) map.valor = 10;
+    if (map.obs === undefined) map.obs = 11;
+  }
+  return map;
+}
+
+function parseCastObrasMatrix(matrix, startSeq = 1) {
+  if (!matrix || !matrix.length) return { items: [], anchors: [] };
+
+  const maxCols = Math.max(...matrix.map(r => r.length), 0);
+  const grid = matrix.map(r => {
+    const row = new Array(maxCols).fill("");
+    for (let c = 0; c < r.length; c++) row[c] = String(r[c] ?? "").trim();
+    return row;
+  });
+
+  // 1) Localiza TODOS os títulos de seção (em qualquer linha e qualquer coluna!)
+  const anchors = [];
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < maxCols; c++) {
+      const bucketId = detectSectionBanner(grid[r][c]);
+      if (!bucketId) continue;
+      // Evita duplicar se o mesmo texto apareceu em células vizinhas da mesma linha
+      const dupSameRow = anchors.some(a => a.bannerRow === r && a.bucketId === bucketId && Math.abs(a.bannerCol - c) <= 12);
+      if (!dupSameRow) {
+        anchors.push({ bucketId, bannerRow: r, bannerCol: c, rawTitle: grid[r][c] });
+      }
+    }
+  }
+
+  if (!anchors.length) return { items: [], anchors: [] };
+
+  // 2) Para cada âncora, identifica a linha de cabeçalho vermelho (CLIENTE | CONTRATO | ...) e seu intervalo [startCol, endCol]
+  for (const a of anchors) {
+    let headerRow = -1;
+    let startCol = -1;
+
+    // Caso o GViz tenha mesclado o banner e o cabeçalho na própria linha 0
+    if (a.bannerRow === 0) {
+      for (let cc = a.bannerCol; cc >= Math.max(0, a.bannerCol - 8); cc--) {
+        if (isClienteHeaderCell(grid[0][cc])) {
+          headerRow = 0;
+          startCol = cc;
+          break;
+        }
+      }
+    }
+
+    // Procura "CLIENTE" na linha logo abaixo (ou até 2 linhas abaixo) perto da coluna do banner
+    if (headerRow < 0) {
+      for (let dr = 1; dr <= 2 && a.bannerRow + dr < grid.length; dr++) {
+        const rr = a.bannerRow + dr;
+        let bestCol = -1;
+        let bestDist = 999;
+        for (let cc = Math.max(0, a.bannerCol - 8); cc <= Math.min(maxCols - 1, a.bannerCol + 4); cc++) {
+          if (isClienteHeaderCell(grid[rr][cc])) {
+            const dist = Math.abs(cc - a.bannerCol);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestCol = cc;
+            }
+          }
+        }
+        if (bestCol >= 0) {
+          headerRow = rr;
+          startCol = bestCol;
+          break;
+        }
+      }
+    }
+
+    const defaultWidth = a.bucketId === "galpao" ? 7 : 12;
+    if (headerRow < 0) {
+      // Fallback caso o cabeçalho vermelho tenha sido perdido
+      headerRow = a.bannerRow;
+      startCol = a.bucketId === "galpao" ? Math.max(0, a.bannerCol - 2) : Math.max(0, a.bannerCol);
+      a.headerRow = headerRow;
+      a.dataStartRow = a.bannerRow + 1;
+      a.startCol = startCol;
+      a.endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
+      a.colMap = buildColumnMapFromHeaders([], a.bucketId);
+    } else {
+      // Define endCol de forma contígua sem invadir eventual tabela vizinha à direita
+      let endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
+      for (let cc = startCol + 1; cc < Math.min(maxCols, startCol + 14); cc++) {
+        const cellH = grid[headerRow][cc];
+        if (cellH && isClienteHeaderCell(cellH)) {
+          endCol = cc - 1;
+          break;
+        }
+        if (cc > endCol) {
+          if (cellH) endCol = cc;
+          else break;
+        }
+      }
+      a.headerRow = headerRow;
+      a.dataStartRow = headerRow + 1;
+      a.startCol = startCol;
+      a.endCol = endCol;
+      a.colMap = buildColumnMapFromHeaders(grid[headerRow].slice(startCol, endCol + 1), a.bucketId);
+    }
+  }
+
+  // 3) Extrai as linhas de cada âncora até o próximo bloco que sobreponha as mesmas colunas
+  const items = [];
+  let seq = startSeq;
+
+  for (const a of anchors) {
+    // Descobre onde termina este bloco verticalmente
+    let limitRow = grid.length;
+    for (const other of anchors) {
+      if (other === a) continue;
+      if (other.bannerRow > a.bannerRow) {
+        const horizOverlap = !(other.endCol < a.startCol || other.startCol > a.endCol);
+        if (horizOverlap && other.bannerRow < limitRow) {
+          limitRow = other.bannerRow;
+        }
+      }
+    }
+
+    for (let r = a.dataStartRow; r < limitRow; r++) {
+      const slice = grid[r].slice(a.startCol, a.endCol + 1);
+      const nonEmpty = slice.filter(Boolean);
+      if (!nonEmpty.length) continue;
+
+      // Ignora eventual repetição de cabeçalho ou linha de totalização
+      const firstNorm = normalize(slice[a.colMap.cliente] || "");
+      if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES") continue;
+      if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA)\b/.test(normalize(nonEmpty.join(" ")))) continue;
+      if (slice.some(c => detectSectionBanner(c))) break;
+
+      const get = key => {
+        const idx = a.colMap[key];
+        return (idx !== undefined && slice[idx] !== undefined) ? String(slice[idx]).trim() : "";
+      };
+
+      const cliente = get("cliente");
+      const contrato = get("contrato");
+      if (!cliente && !contrato) continue;
+
+      let loja = get("loja");
+      if (!loja) {
+        if (a.bucketId === "montagem_matriz") loja = "MATRIZ";
+        else if (a.bucketId === "montagem_select") loja = "SELECT";
+        else if (a.bucketId === "montagem_filial") loja = "FILIAL";
+      }
+
+      items.push({
+        uid: `${a.bucketId}_${seq}_${contrato || cliente}`,
+        seq: seq++,
+        stage: a.bucketId,
+        cliente: cliente || `Contrato ${contrato}`,
+        contrato,
+        loja,
+        liberacao: get("liberacao"),
+        recebimento: get("recebimento"),
+        entrega: get("entrega"),
+        inicioMontagem: get("inicioMontagem"),
+        montador: get("montador"),
+        projetista: get("projetista"),
+        previsaoTermino: get("previsaoTermino"),
+        vl: get("vl"),
+        sper: get("sper"),
+        valor: get("valor"),
+        obs: get("obs")
+      });
+    }
+  }
+
+  return { items, anchors };
+}
+
+/* ============================================================================
+   SINCRONIZAÇÃO EM TEMPO REAL
+   ============================================================================ */
+async function refreshData() {
+  const url1 = getSavedUrl1();
+  const url2 = getSavedUrl2();
+  const diagLines = [];
+
+  try {
+    const res1 = await fetchMatrixFromUrl(url1);
+    const parsed1 = parseCastObrasMatrix(res1.matrix, 1);
+    diagLines.push(`Fonte 1 (${res1.via}): ${res1.matrix.length} linhas -> ${parsed1.items.length} obras`);
+    diagLines.push(`Blocos encontrados: ${parsed1.anchors.map(a => `${a.bucketId} [L${a.bannerRow+1}, C${a.startCol+1}-C${a.endCol+1}]`).join(" | ") || "nenhum"}`);
+
+    let allItems = [...parsed1.items];
+    const hasGalpao = allItems.some(i => i.stage === "galpao");
+    const hasOther = allItems.some(i => i.stage !== "galpao");
+
+    // Se o usuário configurou um 2º link, OU se uma das duas partes ficou em outra aba (gid=1038532423), busca automaticamente
+    const secondUrlToTry = url2 || ((!hasGalpao || !hasOther) ? SECONDARY_AUTO_FALLBACK_URL : "");
+    if (secondUrlToTry) {
+      try {
+        const res2 = await fetchMatrixFromUrl(secondUrlToTry);
+        const parsed2 = parseCastObrasMatrix(res2.matrix, allItems.length + 1);
+        const existingStages = new Set(allItems.map(i => i.stage));
+        const extraItems = parsed2.items.filter(i => !existingStages.has(i.stage) || Boolean(url2));
+        if (extraItems.length) {
+          allItems = [...allItems, ...extraItems];
+        }
+        diagLines.push(`Fonte 2 (${res2.via}): ${extraItems.length} obras complementares`);
+      } catch (e2) {
+        diagLines.push(`Fonte 2 não utilizada: ${e2.message}`);
+      }
+    }
+
+    const preview = res1.matrix.slice(0, 6)
+      .map((row, idx) => `L${idx + 1}: ${row.filter(Boolean).slice(0, 7).join(" | ")}`)
+      .join("\n");
+    lastDiagText = [...diagLines, "--- Prévia da planilha ---", preview].join("\n");
+
+    if (allItems.length > 0) {
+      obras = allItems;
+      const nowStr = new Intl.DateTimeFormat("pt-BR", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      }).format(new Date());
+      document.getElementById("liveBadge").innerHTML = '<span class="dot"></span> PLANILHA CONECTADA';
+      document.getElementById("refreshStatus").textContent = `Atualizado às ${nowStr} • ${obras.length} obras • Sync 20 s`;
+      renderAll();
+    } else {
+      document.getElementById("liveBadge").innerHTML =
+        '<span class="dot" style="background:#ffc857;box-shadow:0 0 12px #ffc857"></span> VERIFICAR ABA';
+      document.getElementById("refreshStatus").textContent = "Conectado, mas nenhum dos 5 títulos foi achado • Clique em ⚙ Planilha";
+      renderAll();
+    }
+  } catch (err) {
+    lastDiagText = `Erro ao ler planilha: ${err.message}\nExibindo snapshot salvo até reconectar.`;
+    document.getElementById("liveBadge").innerHTML =
+      '<span class="dot" style="background:#ffc857;box-shadow:0 0 12px #ffc857"></span> EXIBINDO DADO SALVO';
+    document.getElementById("refreshStatus").textContent = "Falha de rede • Nova tentativa em 20 s";
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   FILTROS, ORDENAÇÃO E RENDERIZAÇÃO
+   ============================================================================ */
+function parseBrDate(str) {
+  const m = String(str || "").match(/(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?/);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const d = Number(m[1]), mo = Number(m[2]) - 1;
+  let y = m[3] ? Number(m[3]) : new Date().getFullYear();
+  if (y < 100) y += 2000;
+  return new Date(y, mo, d).getTime();
+}
+
+function getFilteredObras() {
+  const q = normalize(searchQuery);
+  let list = obras.filter(item => {
+    if (activeFilter === "montagem_all") {
+      if (!item.stage.startsWith("montagem_")) return false;
+    } else if (activeFilter !== "all" && item.stage !== activeFilter) {
+      return false;
+    }
+    if (q) {
+      const hay = normalize([
+        item.cliente, item.contrato, item.loja, item.montador,
+        item.projetista, item.liberacao, item.recebimento,
+        item.entrega, item.inicioMontagem, item.previsaoTermino, item.obs
+      ].join(" "));
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortMode === "alpha") {
+    list = [...list].sort((a, b) => a.cliente.localeCompare(b.cliente, "pt-BR"));
+  } else if (sortMode === "vl") {
+    list = [...list].sort((a, b) => parseNumberVL(b.vl) - parseNumberVL(a.vl));
+  } else if (sortMode === "date") {
+    list = [...list].sort((a, b) => parseBrDate(a.entrega || a.recebimento) - parseBrDate(b.entrega || b.recebimento));
+  }
+  return list;
+}
+
+function sumVL(arr) {
+  return arr.reduce((acc, item) => acc + parseNumberVL(item.vl), 0);
+}
+
+function sumValor(arr) {
+  return arr.reduce((acc, item) => acc + parseCurrencyBRL(item.valor), 0);
+}
+
+function renderSummary() {
+  const gGalpao = obras.filter(o => o.stage === "galpao");
+  const gAguard = obras.filter(o => o.stage === "aguardando");
+  const gMatriz = obras.filter(o => o.stage === "montagem_matriz");
+  const gSelect = obras.filter(o => o.stage === "montagem_select");
+  const gFilial = obras.filter(o => o.stage === "montagem_filial");
+  const gMont   = [...gMatriz, ...gSelect, ...gFilial];
+
+  const total = obras.length;
+  const totalVL = sumVL(obras);
+  const montValor = sumValor(gMont);
+  const pct = n => total ? `${Math.round((n / total) * 100)}%` : "0%";
+  const montPct = n => gMont.length ? `${Math.round((n / gMont.length) * 100)}%` : "0%";
+
+  document.getElementById("macroCount1").textContent = `${gGalpao.length} obras • ${sumVL(gGalpao).toLocaleString("pt-BR")} VL`;
+  document.getElementById("macroCount2").textContent = `${gAguard.length} obras • ${sumVL(gAguard).toLocaleString("pt-BR")} VL`;
+  document.getElementById("macroCount3").textContent = `${gMont.length} obras • ${sumVL(gMont).toLocaleString("pt-BR")} VL`;
+
+  document.getElementById("summary").innerHTML = `
+    <button class="metric ${activeFilter === "all" ? "selected" : ""}" onclick="setFilter('all')">
+      <div class="metric-top">
+        <span class="metric-label">Total de Obras Ativas</span>
+        <span style="color:#52d6e8;font-size:17px">◉</span>
+      </div>
+      <div class="metric-val-row">
+        <span class="metric-value" style="color:#ffffff">${total}</span>
+        <span class="metric-vl">${totalVL.toLocaleString("pt-BR")} VL</span>
+      </div>
+      <div class="metric-sub"><span>3 etapas monitoradas</span><span>100%</span></div>
+    </button>
+
+    <button class="metric ${activeFilter === "galpao" ? "selected" : ""}" onclick="setFilter('galpao')">
+      <div class="metric-top">
+        <span class="metric-label">Planejados no Galpão</span>
+        <span style="color:#52d6e8;font-size:17px">▦</span>
+      </div>
+      <div class="metric-val-row">
+        <span class="metric-value" style="color:#52d6e8">${gGalpao.length}</span>
+        <span class="metric-vl">${sumVL(gGalpao).toLocaleString("pt-BR")} VL</span>
+      </div>
+      <div class="metric-sub"><span>No depósito</span><span>${pct(gGalpao.length)}</span></div>
+    </button>
+
+    <button class="metric ${activeFilter === "aguardando" ? "selected" : ""}" onclick="setFilter('aguardando')">
+      <div class="metric-top">
+        <span class="metric-label">Entregues Aguard. Montagem</span>
+        <span style="color:#ffc857;font-size:17px">⏱</span>
+      </div>
+      <div class="metric-val-row">
+        <span class="metric-value" style="color:#ffc857">${gAguard.length}</span>
+        <span class="metric-vl">${sumVL(gAguard).toLocaleString("pt-BR")} VL</span>
+      </div>
+      <div class="metric-sub"><span>Fila de montagem</span><span>${pct(gAguard.length)}</span></div>
+    </button>
+
+    <button class="metric ${activeFilter === "montagem_all" ? "selected" : ""}" onclick="setFilter('montagem_all')">
+      <div class="metric-top">
+        <span class="metric-label">Montagens em Andamento</span>
+        <span style="color:#4fd1a1;font-size:17px">⚒</span>
+      </div>
+      <div class="metric-val-row">
+        <span class="metric-value" style="color:#4fd1a1">${gMont.length}</span>
+        <span class="metric-vl">${montValor ? formatBRL(montValor) : `${sumVL(gMont).toLocaleString("pt-BR")} VL`}</span>
+      </div>
+      <div class="metric-sub">
+        <div class="unit-pills">
+          <span class="unit-pill" style="color:#6d9eff">M: ${gMatriz.length}</span>
+          <span class="unit-pill" style="color:#b59cff">S: ${gSelect.length}</span>
+          <span class="unit-pill" style="color:#4fd1a1">F: ${gFilial.length}</span>
+        </div>
+        <span>${pct(gMont.length)}</span>
+      </div>
+    </button>
+
+    <div class="metric" style="cursor:default">
+      <div class="metric-top">
+        <span class="metric-label">Montagens por Unidade</span>
+        <span style="color:#b59cff;font-size:13px;font-weight:800">${sumVL(gMont).toLocaleString("pt-BR")} VL</span>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-seg" style="width:${montPct(gMatriz.length)};background:#6d9eff"></div>
+        <div class="dist-seg" style="width:${montPct(gSelect.length)};background:#b59cff"></div>
+        <div class="dist-seg" style="width:${montPct(gFilial.length)};background:#4fd1a1"></div>
+      </div>
+      <div class="metric-sub">
+        <span style="color:#6d9eff">Matriz ${montPct(gMatriz.length)}</span>
+        <span style="color:#b59cff">Select ${montPct(gSelect.length)}</span>
+        <span style="color:#4fd1a1">Filial ${montPct(gFilial.length)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function getVisibleBuckets() {
+  if (viewMode === "carousel") {
+    if (carouselSlide === 0) return [BUCKET_MAP.galpao];
+    if (carouselSlide === 1) return [BUCKET_MAP.aguardando];
+    return [BUCKET_MAP.montagem_matriz, BUCKET_MAP.montagem_select, BUCKET_MAP.montagem_filial];
+  }
+  if (activeFilter === "all") return BUCKETS;
+  if (activeFilter === "montagem_all") {
+    return [BUCKET_MAP.montagem_matriz, BUCKET_MAP.montagem_select, BUCKET_MAP.montagem_filial];
+  }
+  return [BUCKET_MAP[activeFilter]].filter(Boolean);
+}
+
+function lojaPillClass(loja) {
+  const n = normalize(loja);
+  if (n.includes("MATRIZ")) return "pill-blue";
+  if (n.includes("SELECT")) return "pill-purple";
+  if (n.includes("FILIAL")) return "pill-green";
+  return "pill-amber";
+}
+
+function renderSpotlight() {
+  const list = getFilteredObras();
+  const spotEl = document.getElementById("spotlight");
+  if (!list.length) {
+    spotEl.style.display = "none";
+    return;
+  }
+  spotEl.style.display = "grid";
+
+  if (spotlightIndex >= list.length) spotlightIndex = 0;
+  const cur = list[spotlightIndex];
+  const bucket = BUCKET_MAP[cur.stage] || BUCKETS[0];
+
+  document.getElementById("spotKicker").textContent =
+    `${isRotating ? "● EM DESTAQUE NA TV" : "⏸ PAUSADO"} (${spotlightIndex + 1}/${list.length})`;
+  const stageEl = document.getElementById("spotStage");
+  stageEl.textContent = bucket.group === 3 ? `${bucket.title} • ${bucket.short}` : bucket.title;
+  stageEl.style.color = bucket.color;
+
+  document.getElementById("spotId").textContent = cur.contrato ? `CONT. ${cur.contrato}` : `#${cur.seq}`;
+  document.getElementById("spotTitle").textContent = cur.cliente;
+
+  const details = [];
+  if (cur.liberacao) details.push(`Financeiro: ${cur.liberacao}`);
+  if (cur.recebimento) details.push(`Receb.: ${cur.recebimento}`);
+  if (cur.entrega) details.push(`Entrega: ${cur.entrega}`);
+  if (cur.inicioMontagem) details.push(`Início Mont.: ${cur.inicioMontagem}`);
+  if (cur.previsaoTermino) details.push(`Prev. Término: ${cur.previsaoTermino}`);
+  if (cur.obs) details.push(`Obs: ${cur.obs}`);
+  document.getElementById("spotDetail").textContent = details.join("  •  ") || bucket.sub;
+
+  document.getElementById("spotSideLabel1").textContent = cur.stage === "galpao" ? "Loja / Financeiro" : "Montador";
+  document.getElementById("spotSideVal1").textContent = cur.stage === "galpao"
+    ? `${cur.loja || "--"} • ${cur.liberacao || "--"}`
+    : (cur.montador || "A definir");
+
+  document.getElementById("spotSideLabel2").textContent = cur.stage === "galpao" ? "Recebimento" : (cur.previsaoTermino ? "Prev. Término" : "Data Entrega");
+  document.getElementById("spotSideVal2").textContent = cur.stage === "galpao"
+    ? (cur.recebimento || "--")
+    : (cur.previsaoTermino || cur.entrega || "--");
+
+  document.getElementById("spotSideLabel3").textContent = cur.valor ? "VL • Valor" : "Volumes (VL)";
+  document.getElementById("spotSideVal3").textContent = cur.valor
+    ? `${cur.vl ? cur.vl + " VL • " : ""}${cur.valor}`
+    : (cur.vl ? `${cur.vl} VL` : "--");
+
+  document.querySelectorAll(".card").forEach(el => {
+    el.classList.toggle("is-spotlight", el.dataset.uid === cur.uid);
+  });
+}
+
+function renderCardHtml(item, bucket, isSpot) {
+  const spotCls = isSpot ? " is-spotlight" : "";
+  const isGalpao = item.stage === "galpao";
+  const isMontagem = item.stage.startsWith("montagem_");
+
+  // Badges do topo do card
+  let rightBadges = "";
+  if (isGalpao) {
+    if (item.liberacao) {
+      const libCls = normalize(item.liberacao).includes("LIBERAD") ? "pill-green" : "pill-amber";
+      rightBadges += `<span class="pill-tag ${libCls}">${escapeHtml(item.liberacao)}</span>`;
+    }
+    if (item.loja) {
+      rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+    }
+  } else if (item.stage === "aguardando") {
+    if (item.loja) {
+      rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+    }
+  } else if (isMontagem) {
+    if (item.previsaoTermino) {
+      rightBadges += `<span class="pill-tag pill-amber">Prev: ${escapeHtml(item.previsaoTermino)}</span>`;
+    } else if (item.inicioMontagem) {
+      rightBadges += `<span class="pill-tag pill-green">Início: ${escapeHtml(item.inicioMontagem)}</span>`;
+    }
+  }
+
+  // Faixa de montador (destacada para Aguardando e Montagens)
+  let montadorHtml = "";
+  if (!isGalpao) {
+    const hasMont = Boolean(item.montador);
+    const mCls = hasMont ? "assigned" : "pending";
+    montadorHtml = `
+      <div class="montador-row">
+        <span class="montador-label">Montador</span>
+        <span class="montador-name ${mCls}">${escapeHtml(hasMont ? item.montador : "A escalar")}</span>
+      </div>`;
+  }
+
+  // Grade de informações
+  const kvs = [];
+  if (isGalpao) {
+    kvs.push(["Receb. Depósito", item.recebimento || "--"]);
+    kvs.push(["Volumes (VL)", item.vl || "--"]);
+    if (item.sper) kvs.push(["S/PER", item.sper]);
+  } else {
+    kvs.push(["Recebimento", item.recebimento || "--"]);
+    kvs.push(["Entrega", item.entrega || "--"]);
+    if (item.inicioMontagem) kvs.push(["Início Mont.", item.inicioMontagem]);
+    if (item.vl) kvs.push(["Volumes (VL)", item.vl]);
+    if (item.valor) kvs.push(["Valor", item.valor]);
+    if (item.projetista) kvs.push(["Projetista", item.projetista]);
+  }
+
+  const gridHtml = kvs.map(([k, v]) => `
+    <div>
+      <div class="kv-label">${escapeHtml(k)}</div>
+      <div class="kv-val">${escapeHtml(v)}</div>
+    </div>
+  `).join("");
+
+  const obsHtml = item.obs ? `<div class="obs-box">⚠ ${escapeHtml(item.obs)}</div>` : "";
+
+  return `
+    <article class="card${spotCls}" style="--accent:${bucket.color}" data-uid="${escapeHtml(item.uid)}" onclick="openDetailModal(this.dataset.uid)">
+      <div class="card-top">
+        <span class="oc-badge">${escapeHtml(item.contrato ? "CONT. " + item.contrato : "#" + item.seq)}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${rightBadges}</div>
+      </div>
+      <h3 class="client-name">${escapeHtml(item.cliente)}</h3>
+      ${montadorHtml}
+      <div class="card-grid">${gridHtml}</div>
+      ${obsHtml}
+    </article>`;
+}
+
+function renderBoard() {
+  const board = document.getElementById("board");
+  const macro = document.getElementById("macroGroups");
+  const visibleBuckets = getVisibleBuckets();
+
+  board.classList.remove("cols-1", "cols-3");
+  if (visibleBuckets.length === 1) board.classList.add("cols-1");
+  else if (visibleBuckets.length === 3) board.classList.add("cols-3");
+
+  macro.style.display = (viewMode === "kanban" && activeFilter === "all") ? "grid" : "none";
+
+  const filtered = getFilteredObras();
+  const currentSpotUid = filtered.length ? filtered[spotlightIndex % filtered.length].uid : "";
+
+  board.innerHTML = visibleBuckets.map(bucket => {
+    const items = filtered.filter(o => o.stage === bucket.id);
+    const colVL = sumVL(items);
+    const cardsHtml = items.length
+      ? items.map(item => renderCardHtml(item, bucket, item.uid === currentSpotUid)).join("")
+      : `<div class="empty">Nenhuma obra nesta etapa.</div>`;
+
+    const displayTitle = bucket.group === 3 ? `Montagens • ${bucket.short}` : bucket.title;
+    const subText = colVL > 0 ? `${bucket.sub} • ${colVL.toLocaleString("pt-BR")} VL` : bucket.sub;
+
+    return `
+      <section class="column">
+        <div class="column-head">
+          <div class="column-title-wrap">
+            <span class="column-dot" style="background:${bucket.color};box-shadow:0 0 10px ${bucket.color}88"></span>
+            <div style="min-width:0">
+              <div class="column-title">${escapeHtml(displayTitle)}</div>
+              <span class="column-sub">${escapeHtml(subText)}</span>
+            </div>
+          </div>
+          <span class="count" style="color:${bucket.color}">${items.length}</span>
+        </div>
+        <div class="cards" data-auto-scroll="true">${cardsHtml}</div>
+      </section>`;
+  }).join("");
+}
+
+function renderAll() {
+  renderSummary();
+  renderBoard();
+  renderSpotlight();
+  document.querySelectorAll("#filterChips .chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+  });
+}
+
+function setFilter(filterId) {
+  activeFilter = filterId;
+  spotlightIndex = 0;
+  spotlightElapsed = 0;
+  if (viewMode === "carousel") {
+    viewMode = "kanban";
+    updateViewModeUI();
+  }
+  renderAll();
+}
+
+function onSearchInput() {
+  searchQuery = document.getElementById("searchInput").value;
+  document.getElementById("searchClear").classList.toggle("show", searchQuery.length > 0);
+  spotlightIndex = 0;
+  renderAll();
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  searchQuery = "";
+  document.getElementById("searchClear").classList.remove("show");
+  renderAll();
+}
+
+function onSortChange() {
+  sortMode = document.getElementById("sortSelect").value;
+  renderAll();
+}
+
+function updateViewModeUI() {
+  const btn = document.getElementById("viewModeBtn");
+  const slideBar = document.getElementById("tvSlideBar");
+  if (viewMode === "carousel") {
+    btn.textContent = "▦ Ver Todas (5 Colunas)";
+    btn.classList.add("active");
+    slideBar.classList.add("show");
+    document.querySelectorAll(".slide-tab").forEach(t => {
+      t.classList.toggle("active", Number(t.dataset.slide) === carouselSlide);
+    });
+  } else {
+    btn.textContent = "📺 Modo TV 3 Etapas";
+    btn.classList.remove("active");
+    slideBar.classList.remove("show");
+  }
+}
+
+function toggleViewMode() {
+  viewMode = viewMode === "kanban" ? "carousel" : "kanban";
+  slideElapsed = 0;
+  if (viewMode === "carousel") activeFilter = "all";
+  updateViewModeUI();
+  renderAll();
+}
+
+function jumpSlide(idx) {
+  carouselSlide = idx;
+  slideElapsed = 0;
+  updateViewModeUI();
+  renderBoard();
+}
+
+function toggleRotation() {
+  isRotating = !isRotating;
+  const btn = document.getElementById("playPauseBtn");
+  btn.textContent = isRotating ? "⏸ Pausar" : "▶ Retomar";
+  btn.classList.toggle("paused", !isRotating);
+  renderSpotlight();
+}
+
+function toggleCleanMode() {
+  const clean = document.body.classList.toggle("tv-clean");
+  const btn = document.getElementById("cleanModeBtn");
+  btn.textContent = clean ? "🔎 Mostrar filtros" : "✨ Modo TV limpo";
+  btn.classList.toggle("active", clean);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+/* DETALHES MODAL */
+function openDetailModal(uid) {
+  const item = obras.find(o => o.uid === uid);
+  if (!item) return;
+  const bucket = BUCKET_MAP[item.stage] || BUCKETS[0];
+
+  const badge = document.getElementById("detailStageBadge");
+  badge.textContent = bucket.group === 3 ? `${bucket.title} — ${bucket.short}` : bucket.title;
+  badge.style.color = bucket.color;
+  document.getElementById("detailTitle").textContent = item.cliente;
+
+  const fields = [
+    ["Contrato", item.contrato],
+    ["Loja / Unidade", item.loja],
+    ["Liberação Financeira", item.liberacao],
+    ["Recebimento", item.recebimento],
+    ["Data Entrega", item.entrega],
+    ["Início Montagem", item.inicioMontagem],
+    ["Montador", item.montador],
+    ["Projetista Responsável", item.projetista],
+    ["Previsão de Término", item.previsaoTermino],
+    ["Volumes (VL)", item.vl],
+    ["S/PER", item.sper],
+    ["Valor", item.valor],
+    ["Observações", item.obs]
+  ].filter(([, v]) => String(v || "").trim() !== "");
+
+  document.getElementById("detailGrid").innerHTML = fields.map(([k, v]) => `
+    <div class="detail-item ${String(v).length > 36 || k === "Observações" ? "full" : ""}">
+      <div class="detail-label">${escapeHtml(k)}</div>
+      <div class="detail-val">${escapeHtml(v)}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function closeDetailModal() { document.getElementById("detailModal").classList.remove("open"); }
+
+/* CONFIG MODAL */
+function openConfigModal() {
+  document.getElementById("sheetUrlInput").value = getSavedUrl1();
+  document.getElementById("sheetUrlInput2").value = getSavedUrl2();
+  document.getElementById("diagBox").textContent = lastDiagText;
+  document.getElementById("configModal").classList.add("open");
+}
+function closeConfigModal() { document.getElementById("configModal").classList.remove("open"); }
+function saveSheetUrls() {
+  const v1 = document.getElementById("sheetUrlInput").value.trim();
+  const v2 = document.getElementById("sheetUrlInput2").value.trim();
+  if (v1) localStorage.setItem(STORAGE_KEY_1, v1);
+  if (v2) localStorage.setItem(STORAGE_KEY_2, v2);
+  else localStorage.removeItem(STORAGE_KEY_2);
+  closeConfigModal();
+  refreshData();
+}
+function resetSheetUrls() {
+  localStorage.removeItem(STORAGE_KEY_1);
+  localStorage.removeItem(STORAGE_KEY_2);
+  closeConfigModal();
+  refreshData();
+}
+
+/* ROTAÇÃO AUTOMÁTICA TV 43" */
+function tickTV() {
+  if (!isRotating) return;
+
+  const list = getFilteredObras();
+  if (list.length > 1) {
+    spotlightElapsed += TICK_MS;
+    const pct = Math.min(100, (spotlightElapsed / SPOTLIGHT_DURATION_MS) * 100);
+    document.getElementById("spotProgress").style.width = `${pct}%`;
+    if (spotlightElapsed >= SPOTLIGHT_DURATION_MS) {
+      spotlightElapsed = 0;
+      spotlightIndex = (spotlightIndex + 1) % list.length;
+      renderSpotlight();
+    }
+  } else {
+    document.getElementById("spotProgress").style.width = "100%";
+  }
+
+  if (viewMode === "carousel") {
+    slideElapsed += TICK_MS;
+    const rem = Math.max(1, Math.ceil((SLIDE_DURATION_MS - slideElapsed) / 1000));
+    document.getElementById("slideCountdown").textContent = `Próxima etapa em ${rem} s`;
+    if (slideElapsed >= SLIDE_DURATION_MS) {
+      slideElapsed = 0;
+      carouselSlide = (carouselSlide + 1) % 3;
+      updateViewModeUI();
+      renderBoard();
+    }
+  }
+
+  document.querySelectorAll('.cards[data-auto-scroll="true"]').forEach(container => {
+    if (container.matches(":hover")) return;
+    const maxScroll = container.scrollHeight - container.clientHeight;
+    if (maxScroll <= 8) return;
+    if (!container.dataset.dir) container.dataset.dir = "1";
+    if (!container.dataset.pauseTicks) container.dataset.pauseTicks = "0";
+    const pause = Number(container.dataset.pauseTicks);
+    if (pause > 0) {
+      container.dataset.pauseTicks = String(pause - 1);
+      return;
+    }
+    const dir = Number(container.dataset.dir);
+    container.scrollTop += dir * 1.15;
+    if (dir > 0 && container.scrollTop >= maxScroll - 2) {
+      container.dataset.dir = "-1";
+      container.dataset.pauseTicks = "14";
+    } else if (dir < 0 && container.scrollTop <= 2) {
+      container.dataset.dir = "1";
+      container.dataset.pauseTicks = "14";
+    }
+  });
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent = new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit", minute: "2-digit"
+  }).format(now);
+  document.getElementById("today").textContent = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long", day: "2-digit", month: "long", year: "numeric"
+  }).format(now);
+}
+
+let idleTimer;
+function resetIdleCursor() {
+  document.body.classList.remove("tv-idle");
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => document.body.classList.add("tv-idle"), 4500);
+}
+
+["mousemove", "mousedown", "keydown", "touchstart"].forEach(evt =>
+  document.addEventListener(evt, resetIdleCursor, { passive: true })
+);
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeDetailModal();
+    closeConfigModal();
+  }
+});
+
+renderAll();
+updateClock();
+resetIdleCursor();
+refreshData();
+
+setInterval(refreshData, 20000);
+setInterval(updateClock, 15000);
+setInterval(tickTV, TICK_MS);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshData();
+});
+window.addEventListener("focus", refreshData);
+</script>
+</body>
+</html>
