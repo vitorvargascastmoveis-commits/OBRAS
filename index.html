@@ -756,7 +756,7 @@
   }
 
 
-  /* PLAYER DE MÚSICA YOUTUBE (OTIMIZADO PARA NAVEGADOR DE TV) */
+  /* PLAYER DE RÁDIO EVANGÉLICA 24H (ÁUDIO NATIVO HTML5 PARA SMART TV) */
   .music-dock {
     position: fixed;
     right: clamp(14px, 1.5vw, 28px);
@@ -765,58 +765,63 @@
     display: none;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     border-radius: 14px;
     background: rgba(13, 25, 43, 0.96);
-    border: 1px solid rgba(82, 214, 232, 0.42);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+    border: 1px solid rgba(82, 214, 232, 0.45);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(10px);
-    max-width: min(600px, 95vw);
+    max-width: min(560px, 95vw);
   }
 
   .music-dock.open { display: flex; }
 
-  .music-dock.compact .music-body { display: none; }
-  .music-dock.compact .yt-frame-wrap {
-    width: 200px;
-    height: 112px;
-  }
+  .music-dock.compact .music-controls,
+  .music-dock.compact .music-status { display: none; }
+  .music-dock.compact { padding: 8px 12px; gap: 10px; }
 
-  .yt-frame-wrap {
-    width: 224px;
-    height: 126px;
-    border-radius: 9px;
-    overflow: hidden;
-    background: #050b14;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+  .radio-eq {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(82, 214, 232, 0.22), rgba(79, 209, 161, 0.22));
+    border: 1px solid rgba(82, 214, 232, 0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px;
     flex: none;
-    position: relative;
   }
 
-  .yt-frame-wrap iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
+  .eq-bar {
+    width: 4px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--cyan);
+    transition: height 0.2s ease;
+  }
+
+  .radio-eq.playing .eq-bar { animation: eqBounce 0.9s ease-in-out infinite alternate; }
+  .radio-eq.playing .eq-bar:nth-child(2) { animation-delay: 0.2s; background: var(--green); }
+  .radio-eq.playing .eq-bar:nth-child(3) { animation-delay: 0.45s; background: var(--blue); }
+  .radio-eq.playing .eq-bar:nth-child(4) { animation-delay: 0.15s; background: var(--cyan); }
+
+  @keyframes eqBounce {
+    0% { height: 5px; }
+    100% { height: 22px; }
   }
 
   .music-body {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     min-width: 0;
     flex: 1;
   }
 
-  .music-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
   .music-title {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 850;
     color: #ffffff;
     white-space: nowrap;
@@ -825,7 +830,7 @@
   }
 
   .music-status {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--cyan);
     font-weight: 700;
     white-space: nowrap;
@@ -861,7 +866,7 @@
   }
 
   .m-btn.primary {
-    background: rgba(82, 214, 232, 0.18);
+    background: rgba(82, 214, 232, 0.2);
     border-color: var(--cyan);
     color: #ffffff;
   }
@@ -870,7 +875,7 @@
     font-size: 11px;
     font-weight: 800;
     color: #cfe0f5;
-    min-width: 40px;
+    min-width: 38px;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -878,16 +883,34 @@
   .music-dock-side {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     flex: none;
   }
 
-  .preset-row {
-    display: flex;
+  .station-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
+
+  .station-btn {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #162841;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .station-btn:hover { background: #1f3759; border-color: rgba(82, 214, 232, 0.5); }
+  .station-btn.active { border-color: var(--green); background: rgba(79, 209, 161, 0.14); }
+  .station-btn strong { display: block; font-size: 13.5px; color: #ffffff; margin-bottom: 2px; }
+  .station-btn span { display: block; font-size: 11px; color: var(--muted); }
+
 
   @media (max-width: 1200px) {
     body { overflow: auto; }
@@ -925,7 +948,7 @@
           <button class="ctrl-btn" id="cleanModeBtn" type="button" onclick="toggleCleanMode()">✨ Modo TV limpo</button>
           <button class="ctrl-btn" type="button" onclick="refreshData()">↻ Atualizar</button>
           <button class="ctrl-btn" type="button" onclick="toggleFullscreen()">⛶ Tela cheia</button>
-          <button class="ctrl-btn" id="musicToggleBtn" type="button" onclick="toggleMusicDock()">🎵 Música</button>
+          <button class="ctrl-btn" id="musicToggleBtn" type="button" onclick="toggleMusicDock()">🎵 Rádio Gospel</button>
           <button class="ctrl-btn" type="button" onclick="openConfigModal()">⚙ Planilha</button>
         </div>
         <div class="refresh-status" id="refreshStatus">Sincronização automática a cada 20 s</div>
@@ -1025,26 +1048,26 @@
 </div>
 
 
-<!-- PLAYER FLUTUANTE YOUTUBE (NAVEGADOR DA TV) -->
-<aside class="music-dock" id="musicDock" aria-label="Player de Música YouTube">
-  <div class="yt-frame-wrap" id="ytFrameWrap">
-    <div id="ytPlayerHost"></div>
+<!-- PLAYER FLUTUANTE DE RÁDIO EVANGÉLICA 24H (ÁUDIO NATIVO SMART TV) -->
+<aside class="music-dock" id="musicDock" aria-label="Rádio Evangélica 24h">
+  <audio id="radioAudio" preload="none"></audio>
+  <div class="radio-eq" id="radioEq" aria-hidden="true">
+    <span class="eq-bar"></span>
+    <span class="eq-bar"></span>
+    <span class="eq-bar"></span>
+    <span class="eq-bar"></span>
   </div>
   <div class="music-body">
-    <div class="music-head">
-      <div style="min-width:0">
-        <div class="music-title" id="musicTitle">Música Ambiente (YouTube)</div>
-        <div class="music-status" id="musicStatus">Clique em ▶ para iniciar o som na TV</div>
-      </div>
-    </div>
+    <div class="music-title" id="musicTitle">Rádio Melodia FM 97.5 (Gospel 24h)</div>
+    <div class="music-status" id="musicStatus">Pronta para tocar ao vivo</div>
     <div class="music-controls">
       <button class="m-btn primary" id="musicPlayBtn" type="button" onclick="toggleMusicPlay()">▶ Tocar</button>
-      <button class="m-btn" id="musicPrevBtn" type="button" onclick="musicPrev()" title="Música anterior">⏮</button>
-      <button class="m-btn" id="musicNextBtn" type="button" onclick="musicNext()" title="Próxima música">⏭</button>
+      <button class="m-btn" type="button" onclick="musicPrev()" title="Estação anterior">⏮</button>
+      <button class="m-btn" type="button" onclick="musicNext()" title="Próxima estação">⏭</button>
       <button class="m-btn" type="button" onclick="changeMusicVolume(-10)" title="Diminuir volume">🔉 −</button>
-      <span class="vol-badge" id="musicVolLabel">50%</span>
+      <span class="vol-badge" id="musicVolLabel">60%</span>
       <button class="m-btn" type="button" onclick="changeMusicVolume(10)" title="Aumentar volume">🔊 +</button>
-      <button class="m-btn" type="button" onclick="openMusicModal()">⚙ Playlist</button>
+      <button class="m-btn" type="button" onclick="openMusicModal()">⚙ Rádios</button>
     </div>
   </div>
   <div class="music-dock-side">
@@ -1053,27 +1076,21 @@
   </div>
 </aside>
 
-<!-- MODAL CONFIGURAÇÃO DE PLAYLIST DO YOUTUBE -->
+<!-- MODAL SELEÇÃO DE RÁDIO EVANGÉLICA 24H -->
 <div class="modal-backdrop" id="musicModal" onclick="if(event.target===this) closeMusicModal()">
   <div class="modal">
-    <h2>Playlist ou Rádio do YouTube na TV</h2>
+    <h2>Rádio Evangélica 24h</h2>
     <p>
-      Cole abaixo o link de qualquer <b>playlist pública</b>, <b>vídeo longo</b> ou <b>live 24h</b> do YouTube.
-      A miniatura fica visível no canto inferior direito para que o navegador da própria Smart TV não pause o áudio.
+      Escolha uma das emissoras evangélicas 24h já conectadas ao player (áudio ao vivo direto, funciona no navegador da TV sem bloqueios e sem anúncios de vídeo). Se alguma oscilar, o painel troca automaticamente para a próxima.
     </p>
-    <div class="detail-label">Link da playlist ou vídeo do YouTube</div>
-    <input type="text" id="musicUrlInput" placeholder="https://www.youtube.com/playlist?list=... ou https://www.youtube.com/watch?v=...">
-    <div class="detail-label" style="margin-bottom:6px">Sugestões rápidas 24h sem bloqueio (1 clique)</div>
-    <div class="preset-row">
-      <button class="ctrl-btn" type="button" onclick="applyMusicPreset('https://www.youtube.com/watch?v=jfKfPfyJRdk', 'Lofi Radio 24h')">🎧 Lofi Radio 24h</button>
-      <button class="ctrl-btn" type="button" onclick="applyMusicPreset('https://www.youtube.com/watch?v=4xDzrJKXOOY', 'Synthwave Radio 24h')">🌆 Synthwave 24h</button>
-    </div>
-    <p style="font-size:12px;margin-top:0">
-      <b>Dica para Smart TV:</b> Se alguma faixa de uma playlist comercial bloquear reprodução fora do YouTube, o painel pula automaticamente para a próxima música.
-    </p>
+    <div class="detail-label" style="margin-bottom:6px">Estações evangélicas prontas (1 clique)</div>
+    <div class="station-list" id="stationList"></div>
+    <div class="detail-label">Ou cole outro link direto de streaming de rádio (HTTPS MP3/AAC)</div>
+    <input type="text" id="musicUrlInput" placeholder="https://... (link direto do streaming da rádio)">
     <div class="modal-actions">
+      <button class="ctrl-btn" type="button" onclick="resetRadioDefault()">Restaurar Melodia 97.5</button>
       <button class="ctrl-btn" type="button" onclick="closeMusicModal()">Cancelar</button>
-      <button class="ctrl-btn active" type="button" onclick="saveMusicUrl()">Salvar e Tocar</button>
+      <button class="ctrl-btn active" type="button" onclick="saveCustomRadioUrl()">Salvar e Tocar</button>
     </div>
   </div>
 </div>
@@ -2069,268 +2086,171 @@ function resetIdleCursor() {
 
 
 /* ============================================================================
-   PLAYER DE MÚSICA YOUTUBE (OTIMIZADO PARA NAVEGADOR NATIVO DE SMART TV)
-   Correção Erro 153: meta referrer + referrerpolicy no iframe + origin HTTPS
-   + iframe montado já com URL válida (playlist ou vídeo) >= 200px.
+   PLAYER DE RÁDIO EVANGÉLICA 24H (ÁUDIO NATIVO HTML5 — SEM ERRO 153 DO YOUTUBE)
    ============================================================================ */
-const MUSIC_URL_KEY = "cast_obras_yt_url_v1";
-const MUSIC_VOL_KEY = "cast_obras_yt_vol_v1";
-const DEFAULT_MUSIC_URL = "https://www.youtube.com/watch?v=jfKfPfyJRdk";
+const RADIO_INDEX_KEY = "cast_obras_radio_idx_v1";
+const RADIO_CUSTOM_KEY = "cast_obras_radio_custom_v1";
+const MUSIC_VOL_KEY = "cast_obras_radio_vol_v1";
 
-let ytPlayer = null;
-let ytApiLoaded = false;
-let ytApiLoading = false;
-let ytErrorSkips = 0;
-let currentMusicSrc = null;
+const GOSPEL_STATIONS = [
+  {
+    name: "Rádio Melodia FM 97.5",
+    desc: "100% Gospel • Rio de Janeiro • 24h",
+    url: "https://24413.live.streamtheworld.com/MELODIAFMAAC.aac"
+  },
+  {
+    name: "Rádio Feliz FM 98.3",
+    desc: "Louvor e Adoração • Rede Feliz FM • 24h",
+    url: "https://streaming.fox.srv.br:8140/stream"
+  },
+  {
+    name: "Rádio Sinai Web Gospel",
+    desc: "Música Gospel • São Paulo • 24h",
+    url: "https://centova4.transmissaodigital.com:20278/;"
+  },
+  {
+    name: "Rádio Ministério Canaã 93.5 FM",
+    desc: "Programação Evangélica • 24h",
+    url: "https://stream1.svrdedicado.org/8006/stream"
+  }
+];
+
+let radioAudio = null;
+let currentStationIndex = Number(localStorage.getItem(RADIO_INDEX_KEY) || "0");
+if (!Number.isInteger(currentStationIndex) || currentStationIndex < 0 || currentStationIndex >= GOSPEL_STATIONS.length) {
+  currentStationIndex = 0;
+}
+let customRadioUrl = localStorage.getItem(RADIO_CUSTOM_KEY) || "";
+let radioWantPlay = false;
+let radioFailCount = 0;
+let radioReconnectTimer = null;
 let musicVolume = Number(localStorage.getItem(MUSIC_VOL_KEY) || "60");
 if (!Number.isFinite(musicVolume) || musicVolume < 0 || musicVolume > 100) musicVolume = 60;
 
-function getSavedMusicUrl() {
-  return localStorage.getItem(MUSIC_URL_KEY) || DEFAULT_MUSIC_URL;
+function getActiveRadioInfo() {
+  if (customRadioUrl) {
+    return { name: "Rádio Personalizada (24h)", desc: customRadioUrl, url: customRadioUrl, isCustom: true };
+  }
+  return { ...GOSPEL_STATIONS[currentStationIndex], isCustom: false };
 }
 
-function isHttpContext() {
-  return window.location.protocol === "https:" || window.location.protocol === "http:";
-}
-
-function parseYouTubeSource(rawInput) {
-  const input = String(rawInput || DEFAULT_MUSIC_URL).trim();
-  let listId = "";
-  let videoId = "";
-
-  if (/^(PL|OLAK5uy_|RD|UU|FL)[A-Za-z0-9_-]{8,}$/.test(input)) {
-    return { type: "playlist", listId: input, videoId: "" };
-  }
-  if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
-    return { type: "video", listId: "", videoId: input };
-  }
-
-  try {
-    const normalizedUrl = /^https?:\/\//i.test(input) ? input : `https://${input}`;
-    const u = new URL(normalizedUrl);
-    listId = u.searchParams.get("list") || "";
-    videoId = u.searchParams.get("v") || "";
-
-    if (!videoId) {
-      const host = u.hostname.replace(/^www\./, "").toLowerCase();
-      const parts = u.pathname.split("/").filter(Boolean);
-      if (host === "youtu.be" && parts[0]) {
-        videoId = parts[0];
-      } else if (parts[0] === "live" || parts[0] === "embed" || parts[0] === "shorts") {
-        videoId = parts[1] || "";
-      }
-    }
-  } catch (_) {
-    const lm = input.match(/[?&]list=([A-Za-z0-9_-]+)/);
-    if (lm) listId = lm[1];
-    const vm = input.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);
-    if (vm) videoId = vm[1];
-  }
-
-  // Playlists privadas do sistema (WL = Assistir mais tarde, LL = Vídeos com gostei) não funcionam embutidas
-  if (listId === "WL" || listId === "LL") {
-    if (videoId) return { type: "video", listId: "", videoId, note: "Lista pessoal convertida para vídeo" };
-    return { type: "invalid_list", listId, videoId: "" };
-  }
-
-  if (listId) return { type: "playlist", listId, videoId };
-  if (videoId) return { type: "video", listId: "", videoId };
-  return { type: "video", listId: "", videoId: "jfKfPfyJRdk" };
-}
-
-function buildYouTubeEmbedUrl(src, autoplay) {
-  const params = new URLSearchParams();
-  params.set("enablejsapi", "1");
-  params.set("autoplay", autoplay ? "1" : "0");
-  params.set("controls", "1");
-  params.set("playsinline", "1");
-  params.set("rel", "0");
-  params.set("modestbranding", "1");
-  params.set("loop", "1");
-
-  if (isHttpContext() && window.location.origin && window.location.origin !== "null") {
-    params.set("origin", window.location.origin);
-    params.set("widget_referrer", window.location.href);
-  }
-
-  if (src.type === "playlist") {
-    params.set("listType", "playlist");
-    params.set("list", src.listId);
-    if (src.videoId) {
-      return `https://www.youtube.com/embed/${encodeURIComponent(src.videoId)}?${params.toString()}`;
-    }
-    return `https://www.youtube.com/embed/videoseries?${params.toString()}`;
-  }
-
-  params.set("playlist", src.videoId);
-  return `https://www.youtube.com/embed/${encodeURIComponent(src.videoId)}?${params.toString()}`;
-}
-
-function updateMusicButtonsUI(stateText, isPlaying) {
-  const playBtn = document.getElementById("musicPlayBtn");
+function updateRadioUI(statusText, isPlaying) {
+  const info = getActiveRadioInfo();
+  const titleEl = document.getElementById("musicTitle");
   const statusEl = document.getElementById("musicStatus");
+  const playBtn = document.getElementById("musicPlayBtn");
   const topBtn = document.getElementById("musicToggleBtn");
   const volLabel = document.getElementById("musicVolLabel");
+  const eq = document.getElementById("radioEq");
+
+  if (titleEl) titleEl.textContent = info.name;
+  if (statusEl && statusText) statusEl.textContent = statusText;
   if (volLabel) volLabel.textContent = `${musicVolume}%`;
-  if (statusEl && stateText) statusEl.textContent = stateText;
-  if (playBtn) {
-    playBtn.textContent = isPlaying ? "⏸ Pausar" : "▶ Tocar";
-  }
+  if (playBtn) playBtn.textContent = isPlaying ? "⏸ Pausar" : "▶ Tocar";
+  if (eq) eq.classList.toggle("playing", Boolean(isPlaying));
+
   if (topBtn) {
     const isOpen = document.getElementById("musicDock").classList.contains("open");
-    topBtn.classList.toggle("active", isOpen);
-    topBtn.textContent = isPlaying ? "🎵 Tocando" : "🎵 Música";
+    topBtn.classList.toggle("active", isOpen || Boolean(isPlaying));
+    topBtn.textContent = isPlaying ? "🎵 Rádio Ao Vivo" : "🎵 Rádio Gospel";
   }
 }
 
-function updatePlaylistButtonsVisibility(src) {
-  const showNav = src.type === "playlist";
-  document.getElementById("musicPrevBtn").style.display = showNav ? "inline-block" : "none";
-  document.getElementById("musicNextBtn").style.display = showNav ? "inline-block" : "none";
-}
+function ensureRadioAudio() {
+  if (radioAudio) return radioAudio;
+  radioAudio = document.getElementById("radioAudio");
+  radioAudio.volume = musicVolume / 100;
 
-function loadYouTubeIframeApi() {
-  if (ytApiLoaded && window.YT && window.YT.Player) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("API YouTube demorou para responder")), 7000);
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      ytApiLoaded = true;
-      clearTimeout(timeout);
-      if (typeof prevReady === "function") prevReady();
-      resolve();
-    };
-    if (!ytApiLoading) {
-      ytApiLoading = true;
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      tag.onerror = () => {
-        clearTimeout(timeout);
-        ytApiLoading = false;
-        reject(new Error("Falha ao carregar API do YouTube"));
-      };
-      document.head.appendChild(tag);
-    }
+  radioAudio.addEventListener("playing", () => {
+    radioFailCount = 0;
+    clearTimeout(radioReconnectTimer);
+    updateRadioUI("Ao vivo 24h • Tocando na TV", true);
   });
+
+  radioAudio.addEventListener("waiting", () => {
+    if (radioWantPlay) updateRadioUI("Sintonizando transmissão ao vivo...", true);
+  });
+
+  radioAudio.addEventListener("pause", () => {
+    if (!radioWantPlay) updateRadioUI("Pausado", false);
+  });
+
+  radioAudio.addEventListener("error", () => {
+    if (!radioWantPlay) return;
+    handleRadioFailure();
+  });
+
+  radioAudio.addEventListener("stalled", () => {
+    if (!radioWantPlay) return;
+    clearTimeout(radioReconnectTimer);
+    radioReconnectTimer = setTimeout(() => {
+      if (radioWantPlay && radioAudio.paused) startRadioStream();
+    }, 5000);
+  });
+
+  return radioAudio;
 }
 
-function destroyCurrentYtPlayer() {
-  if (ytPlayer) {
-    try {
-      if (typeof ytPlayer.destroy === "function") ytPlayer.destroy();
-    } catch (_) {}
-    ytPlayer = null;
-  }
-}
-
-async function initOrLoadYouTube(autoplay = true, forceSrc = null) {
-  const src = forceSrc || parseYouTubeSource(getSavedMusicUrl());
-  currentMusicSrc = src;
-  updatePlaylistButtonsVisibility(src);
-  ytErrorSkips = 0;
-
-  if (src.type === "invalid_list") {
-    document.getElementById("musicTitle").textContent = "Playlist privada não suportada";
-    updateMusicButtonsUI("Use uma playlist Pública em ⚙ Playlist", false);
+function handleRadioFailure() {
+  clearTimeout(radioReconnectTimer);
+  if (customRadioUrl) {
+    updateRadioUI("Link personalizado offline — mudando para Melodia 97.5...", true);
+    customRadioUrl = "";
+    localStorage.removeItem(RADIO_CUSTOM_KEY);
+    currentStationIndex = 0;
+    localStorage.setItem(RADIO_INDEX_KEY, "0");
+    radioReconnectTimer = setTimeout(startRadioStream, 1200);
     return;
   }
 
-  document.getElementById("musicTitle").textContent =
-    src.type === "playlist" ? "Playlist do YouTube" : "Rádio / Vídeo YouTube";
-
-  if (!isHttpContext()) {
-    updateMusicButtonsUI("Erro 153: abra pelo link https:// do GitHub (não local)", false);
+  radioFailCount++;
+  if (radioFailCount < GOSPEL_STATIONS.length) {
+    currentStationIndex = (currentStationIndex + 1) % GOSPEL_STATIONS.length;
+    localStorage.setItem(RADIO_INDEX_KEY, String(currentStationIndex));
+    updateRadioUI(`Sinal indisponível — tentando ${GOSPEL_STATIONS[currentStationIndex].name}...`, true);
+    radioReconnectTimer = setTimeout(startRadioStream, 1200);
   } else {
-    updateMusicButtonsUI("Conectando ao YouTube...", false);
+    radioWantPlay = false;
+    updateRadioUI("Verifique a conexão da TV e clique em ▶ Tocar", false);
   }
+}
 
-  // Destrói player antigo e cria iframe JÁ com referrerpolicy e URL válida (evita Erro 153)
-  destroyCurrentYtPlayer();
-  const wrap = document.getElementById("ytFrameWrap");
-  const embedUrl = buildYouTubeEmbedUrl(src, autoplay);
-  wrap.innerHTML = "";
+function startRadioStream() {
+  const audio = ensureRadioAudio();
+  const info = getActiveRadioInfo();
+  radioWantPlay = true;
+  clearTimeout(radioReconnectTimer);
 
-  const iframe = document.createElement("iframe");
-  iframe.id = "ytPlayerIframe";
-  iframe.width = "224";
-  iframe.height = "126";
-  iframe.src = embedUrl;
-  iframe.title = "Player de Música YouTube";
-  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
-  iframe.setAttribute("allowfullscreen", "");
-  wrap.appendChild(iframe);
+  updateRadioUI("Conectando ao vivo...", true);
+  audio.volume = musicVolume / 100;
 
   try {
-    await loadYouTubeIframeApi();
-    if (!document.getElementById("ytPlayerIframe")) return;
-
-    ytPlayer = new window.YT.Player("ytPlayerIframe", {
-      events: {
-        onReady: e => {
-          try {
-            e.target.setVolume(musicVolume);
-            if (autoplay) e.target.playVideo();
-          } catch (_) {}
-          if (isHttpContext()) {
-            updateMusicButtonsUI(autoplay ? "Pronto — clique em ▶ se a TV pedir som" : "Pronto para tocar", false);
-          }
-        },
-        onStateChange: e => {
-          const YTState = window.YT && window.YT.PlayerState;
-          if (!YTState) return;
-          if (e.data === YTState.PLAYING) {
-            ytErrorSkips = 0;
-            const info = e.target.getVideoData ? e.target.getVideoData() : null;
-            if (info && info.title) {
-              document.getElementById("musicTitle").textContent = info.title;
-            }
-            updateMusicButtonsUI("Tocando no navegador da TV", true);
-          } else if (e.data === YTState.PAUSED) {
-            updateMusicButtonsUI("Pausado", false);
-          } else if (e.data === YTState.BUFFERING) {
-            updateMusicButtonsUI("Carregando faixa...", true);
-          } else if (e.data === YTState.ENDED) {
-            if (src.type === "video") {
-              e.target.seekTo(0);
-              e.target.playVideo();
-            } else if (typeof e.target.nextVideo === "function") {
-              e.target.nextVideo();
-            }
-          }
-        },
-        onError: e => {
-          const code = e && e.data;
-          // Erro 153: configuração/referer ou playlist tipo Mix/privada
-          if (code === 153) {
-            if (!isHttpContext()) {
-              updateMusicButtonsUI("Erro 153: abra pelo link https:// do GitHub", false);
-              return;
-            }
-            if (src.type === "playlist" && src.videoId) {
-              updateMusicButtonsUI("Playlist bloqueada — tocando o vídeo principal...", true);
-              initOrLoadYouTube(true, { type: "video", listId: "", videoId: src.videoId });
-              return;
-            }
-            updateMusicButtonsUI("Erro 153: use uma playlist Pública ou Rádio 24h", false);
-            return;
-          }
-
-          if (src.type === "playlist" && ytErrorSkips < 8 && typeof e.target.nextVideo === "function") {
-            ytErrorSkips++;
-            updateMusicButtonsUI("Faixa bloqueada — pulando para próxima...", true);
-            setTimeout(() => {
-              try { e.target.nextVideo(); } catch (_) {}
-            }, 900);
-          } else {
-            updateMusicButtonsUI(`Vídeo indisponível (Erro ${code || "?"}) — troque em ⚙ Playlist`, false);
-          }
+    audio.pause();
+    audio.src = info.url;
+    audio.load();
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(err => {
+        if (err && err.name === "NotAllowedError") {
+          radioWantPlay = false;
+          updateRadioUI("Clique em ▶ Tocar para liberar o som na TV", false);
+        } else if (radioWantPlay) {
+          handleRadioFailure();
         }
-      }
-    });
+      });
+    }
   } catch (_) {
-    updateMusicButtonsUI("Player direto ativo — clique no ▶ dentro do vídeo", false);
+    handleRadioFailure();
   }
+}
+
+function pauseRadioStream() {
+  radioWantPlay = false;
+  clearTimeout(radioReconnectTimer);
+  if (radioAudio) {
+    try { radioAudio.pause(); } catch (_) {}
+  }
+  updateRadioUI("Pausado", false);
 }
 
 function toggleMusicDock() {
@@ -2338,55 +2258,47 @@ function toggleMusicDock() {
   const willOpen = !dock.classList.contains("open");
   dock.classList.toggle("open", willOpen);
   if (willOpen) {
-    if (!document.getElementById("ytPlayerIframe")) {
-      initOrLoadYouTube(true);
-    } else if (ytPlayer && typeof ytPlayer.playVideo === "function") {
-      ytPlayer.playVideo();
+    if (!radioWantPlay) {
+      radioFailCount = 0;
+      startRadioStream();
+    } else {
+      updateRadioUI(null, true);
     }
   } else {
-    const playing = Boolean(ytPlayer && window.YT && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === window.YT.PlayerState.PLAYING);
-    updateMusicButtonsUI(null, playing);
+    updateRadioUI(null, radioWantPlay && radioAudio && !radioAudio.paused);
   }
 }
 
 function toggleMusicPlay() {
-  if (!ytPlayer || typeof ytPlayer.getPlayerState !== "function") {
-    initOrLoadYouTube(true);
-    return;
-  }
-  const st = ytPlayer.getPlayerState();
-  if (window.YT && st === window.YT.PlayerState.PLAYING) {
-    ytPlayer.pauseVideo();
+  if (radioWantPlay && radioAudio && !radioAudio.paused) {
+    pauseRadioStream();
   } else {
-    try {
-      if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
-      ytPlayer.setVolume(musicVolume);
-      ytPlayer.playVideo();
-    } catch (_) {
-      initOrLoadYouTube(true);
-    }
+    radioFailCount = 0;
+    startRadioStream();
   }
 }
 
-function musicNext() {
-  if (ytPlayer && typeof ytPlayer.nextVideo === "function") {
-    ytPlayer.nextVideo();
-  }
+function selectStation(idx) {
+  customRadioUrl = "";
+  localStorage.removeItem(RADIO_CUSTOM_KEY);
+  currentStationIndex = (idx + GOSPEL_STATIONS.length) % GOSPEL_STATIONS.length;
+  localStorage.setItem(RADIO_INDEX_KEY, String(currentStationIndex));
+  radioFailCount = 0;
+  document.getElementById("musicDock").classList.add("open");
+  renderStationList();
+  startRadioStream();
 }
 
-function musicPrev() {
-  if (ytPlayer && typeof ytPlayer.previousVideo === "function") {
-    ytPlayer.previousVideo();
-  }
-}
+function musicNext() { selectStation(currentStationIndex + 1); }
+function musicPrev() { selectStation(currentStationIndex - 1); }
 
 function changeMusicVolume(delta) {
   musicVolume = Math.max(0, Math.min(100, musicVolume + delta));
   localStorage.setItem(MUSIC_VOL_KEY, String(musicVolume));
   document.getElementById("musicVolLabel").textContent = `${musicVolume}%`;
-  if (ytPlayer && typeof ytPlayer.setVolume === "function") {
-    if (musicVolume > 0 && typeof ytPlayer.unMute === "function") ytPlayer.unMute();
-    ytPlayer.setVolume(musicVolume);
+  if (radioAudio) {
+    radioAudio.muted = false;
+    radioAudio.volume = musicVolume / 100;
   }
 }
 
@@ -2399,13 +2311,34 @@ function toggleMusicCompact() {
 function stopAndCloseMusic() {
   const dock = document.getElementById("musicDock");
   dock.classList.remove("open");
-  destroyCurrentYtPlayer();
-  document.getElementById("ytFrameWrap").innerHTML = "";
-  updateMusicButtonsUI("Parado", false);
+  radioWantPlay = false;
+  clearTimeout(radioReconnectTimer);
+  if (radioAudio) {
+    try {
+      radioAudio.pause();
+      radioAudio.removeAttribute("src");
+      radioAudio.load();
+    } catch (_) {}
+  }
+  updateRadioUI("Parado", false);
+}
+
+function renderStationList() {
+  const listEl = document.getElementById("stationList");
+  if (!listEl) return;
+  listEl.innerHTML = GOSPEL_STATIONS.map((st, idx) => {
+    const active = !customRadioUrl && idx === currentStationIndex ? "active" : "";
+    return `
+      <button class="station-btn ${active}" type="button" onclick="selectStation(${idx}); closeMusicModal();">
+        <strong>📻 ${escapeHtml(st.name)}</strong>
+        <span>${escapeHtml(st.desc)}</span>
+      </button>`;
+  }).join("");
 }
 
 function openMusicModal() {
-  document.getElementById("musicUrlInput").value = getSavedMusicUrl();
+  renderStationList();
+  document.getElementById("musicUrlInput").value = customRadioUrl || getActiveRadioInfo().url;
   document.getElementById("musicModal").classList.add("open");
 }
 
@@ -2413,22 +2346,31 @@ function closeMusicModal() {
   document.getElementById("musicModal").classList.remove("open");
 }
 
-function applyMusicPreset(url, label) {
-  document.getElementById("musicUrlInput").value = url;
-  localStorage.setItem(MUSIC_URL_KEY, url);
+function saveCustomRadioUrl() {
+  const val = document.getElementById("musicUrlInput").value.trim();
+  if (!val) {
+    closeMusicModal();
+    return;
+  }
+  const presetIdx = GOSPEL_STATIONS.findIndex(s => s.url === val);
+  if (presetIdx >= 0) {
+    selectStation(presetIdx);
+  } else {
+    customRadioUrl = val;
+    localStorage.setItem(RADIO_CUSTOM_KEY, val);
+    radioFailCount = 0;
+    document.getElementById("musicDock").classList.add("open");
+    startRadioStream();
+  }
   closeMusicModal();
-  document.getElementById("musicDock").classList.add("open");
-  document.getElementById("musicTitle").textContent = label;
-  initOrLoadYouTube(true);
 }
 
-function saveMusicUrl() {
-  const val = document.getElementById("musicUrlInput").value.trim();
-  if (val) localStorage.setItem(MUSIC_URL_KEY, val);
+function resetRadioDefault() {
+  selectStation(0);
   closeMusicModal();
-  document.getElementById("musicDock").classList.add("open");
-  initOrLoadYouTube(true);
 }
+
+updateRadioUI("Pronta para tocar ao vivo", false);
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
