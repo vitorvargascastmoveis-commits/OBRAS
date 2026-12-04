@@ -11,13 +11,12 @@
                radial-gradient(circle at 90% 10%, rgba(109, 158, 255, 0.10), transparent 38%),
                radial-gradient(circle at 50% 100%, rgba(79, 209, 161, 0.06), transparent 45%),
                #07101e;
-    --panel: rgba(15, 28, 47, 0.90);
-    --card: #16263d;
-    --card-hover: #1d3250;
-    --card-focus: #1f3759;
-    --text: #f5f8fc;
-    --muted: #a6b6cc;
-    --line: rgba(255, 255, 255, 0.12);
+    --panel: rgba(15, 28, 47, 0.92);
+    --card: #162841;
+    --card-hover: #1e3556;
+    --text: #f8fbff;
+    --muted: #b2c3d9;
+    --line: rgba(255, 255, 255, 0.14);
     --cyan: #52d6e8;
     --blue: #6d9eff;
     --amber: #ffc857;
@@ -45,10 +44,10 @@
   .app {
     width: 100vw;
     height: 100vh;
-    padding: clamp(10px, 1.2vh, 20px) clamp(14px, 1.5vw, 28px);
+    padding: clamp(12px, 1.3vh, 22px) clamp(16px, 1.5vw, 28px);
     display: flex;
     flex-direction: column;
-    gap: clamp(8px, 1vh, 14px);
+    gap: clamp(10px, 1.1vh, 16px);
   }
 
   /* TOPBAR */
@@ -56,45 +55,45 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     flex: none;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: clamp(10px, 1vw, 16px);
+    gap: clamp(12px, 1.1vw, 18px);
     min-width: 0;
   }
 
   .mark {
-    width: clamp(44px, 3.1vw, 60px);
-    height: clamp(44px, 3.1vw, 60px);
-    border-radius: 14px;
+    width: clamp(48px, 3.3vw, 64px);
+    height: clamp(48px, 3.3vw, 64px);
+    border-radius: 15px;
     display: grid;
     place-items: center;
     color: #06111c;
     font-weight: 900;
-    font-size: clamp(15px, 1.1vw, 21px);
+    font-size: clamp(16px, 1.15vw, 23px);
     letter-spacing: -0.02em;
     background: linear-gradient(135deg, var(--cyan), #7da9ff);
-    box-shadow: 0 10px 28px rgba(82, 214, 232, 0.25);
+    box-shadow: 0 10px 28px rgba(82, 214, 232, 0.28);
     flex: none;
   }
 
   h1 {
     margin: 0;
-    font-size: clamp(20px, 1.8vw, 34px);
+    font-size: clamp(24px, 2vw, 38px);
     font-weight: 850;
     letter-spacing: -0.03em;
-    line-height: 1.08;
+    line-height: 1.06;
     white-space: nowrap;
   }
 
   .subtitle {
     color: var(--muted);
     margin-top: 3px;
-    font-size: clamp(11px, 0.88vw, 17px);
+    font-size: clamp(13px, 0.96vw, 19px);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -102,31 +101,7 @@
   .right-head {
     display: flex;
     align-items: center;
-    gap: clamp(10px, 0.9vw, 16px);
-    flex: none;
-  }
-
-  .live-pill {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.055);
-    border: 1px solid var(--line);
-    color: #d7e3f4;
-    font-size: clamp(10px, 0.72vw, 13px);
-    letter-spacing: 0.07em;
-    font-weight: 750;
-    white-space: nowrap;
-  }
-
-  .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 12px var(--green);
+    gap: clamp(12px, 1vw, 18px);
     flex: none;
   }
 
@@ -134,13 +109,13 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 3px;
+    gap: 4px;
   }
 
   .btn-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
@@ -148,11 +123,11 @@
   .ctrl-btn {
     border: 1px solid var(--line);
     border-radius: 9px;
-    padding: 7px 10px;
+    padding: 7px 11px;
     color: var(--text);
-    background: #16263d;
+    background: #162841;
     font: inherit;
-    font-size: clamp(10px, 0.72vw, 13px);
+    font-size: clamp(11px, 0.76vw, 14px);
     font-weight: 700;
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
@@ -160,36 +135,37 @@
   }
 
   .ctrl-btn:hover {
-    background: #223857;
-    border-color: rgba(82, 214, 232, 0.45);
+    background: #233b5c;
+    border-color: rgba(82, 214, 232, 0.5);
   }
 
   .ctrl-btn.active {
     border-color: var(--cyan);
     color: var(--cyan);
-    background: rgba(82, 214, 232, 0.12);
+    background: rgba(82, 214, 232, 0.14);
   }
 
   .ctrl-btn.paused {
     border-color: var(--amber);
     color: var(--amber);
-    background: rgba(255, 200, 87, 0.12);
+    background: rgba(255, 200, 87, 0.14);
   }
 
   .refresh-status {
     color: var(--muted);
-    font-size: clamp(10px, 0.66vw, 12px);
+    font-size: clamp(11px, 0.7vw, 13px);
+    font-weight: 500;
   }
 
   .datebox {
     text-align: right;
-    min-width: clamp(135px, 9.5vw, 195px);
-    padding-left: 12px;
+    min-width: clamp(145px, 10vw, 210px);
+    padding-left: 14px;
     border-left: 1px solid var(--line);
   }
 
   .time {
-    font-size: clamp(24px, 1.95vw, 38px);
+    font-size: clamp(26px, 2.1vw, 42px);
     font-weight: 850;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -198,28 +174,28 @@
 
   .date {
     color: var(--muted);
-    font-size: clamp(11px, 0.78vw, 14px);
-    margin-top: 3px;
+    font-size: clamp(12px, 0.84vw, 16px);
+    margin-top: 4px;
     text-transform: capitalize;
   }
 
-  /* KPI SUMMARY */
+  /* KPI SUMMARY (3 ETAPAS PRINCIPAIS) */
   .summary {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(8px, 0.75vw, 13px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 0.9vw, 16px);
     flex: none;
   }
 
   .metric {
-    background: linear-gradient(135deg, #13233a, #0f1b2d);
+    background: linear-gradient(135deg, #152740, #101e33);
     border: 1px solid var(--line);
-    border-radius: 13px;
-    padding: clamp(8px, 0.9vh, 13px) clamp(11px, 0.95vw, 16px);
+    border-radius: 14px;
+    padding: clamp(10px, 1.05vh, 16px) clamp(14px, 1.2vw, 22px);
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 14px;
     cursor: pointer;
     transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     text-align: left;
@@ -229,85 +205,74 @@
 
   .metric:hover {
     transform: translateY(-1px);
-    border-color: rgba(255, 255, 255, 0.25);
-    background: linear-gradient(135deg, #182c48, #122137);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, #1a304f, #13243b);
   }
 
   .metric.selected {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.35);
+    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.4);
   }
 
-  .metric-top {
+  .metric-left {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 
   .metric-label {
-    color: var(--muted);
-    font-size: clamp(11px, 0.8vw, 14px);
-    font-weight: 700;
+    color: #d6e2f2;
+    font-size: clamp(13px, 1vw, 19px);
+    font-weight: 800;
     line-height: 1.15;
-  }
-
-  .metric-val-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .metric-value {
-    font-size: clamp(23px, 1.9vw, 36px);
-    line-height: 1;
-    font-weight: 850;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .metric-vl {
-    font-size: clamp(10px, 0.72vw, 13px);
-    color: #b7c8de;
-    font-weight: 700;
-    white-space: nowrap;
   }
 
   .metric-sub {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: clamp(10px, 0.7vw, 12px);
-    color: #9bb0ca;
-    font-weight: 600;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: clamp(11px, 0.8vw, 15px);
+    color: #a9bdd6;
+    font-weight: 650;
+  }
+
+  .metric-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex: none;
+  }
+
+  .metric-value {
+    font-size: clamp(30px, 2.5vw, 48px);
+    line-height: 0.95;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-vl {
+    font-size: clamp(11px, 0.82vw, 15px);
+    color: #cddbef;
+    font-weight: 750;
+    white-space: nowrap;
   }
 
   .unit-pills {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .unit-pill {
-    padding: 2px 6px;
+    padding: 3px 9px;
     border-radius: 99px;
-    font-size: clamp(9px, 0.65vw, 12px);
-    font-weight: 800;
-    background: rgba(255, 255, 255, 0.07);
-  }
-
-  .dist-bar {
-    height: 8px;
-    width: 100%;
-    border-radius: 99px;
-    overflow: hidden;
-    display: flex;
+    font-size: clamp(11px, 0.78vw, 14px);
+    font-weight: 850;
     background: rgba(255, 255, 255, 0.08);
-    margin: 4px 0 2px;
   }
-
-  .dist-seg { height: 100%; transition: width 0.35s ease; }
 
   /* INTERACTIVE FILTER BAR */
   .toolbar {
@@ -324,19 +289,19 @@
   .search-wrap {
     position: relative;
     flex: 1;
-    min-width: 210px;
-    max-width: 370px;
+    min-width: 220px;
+    max-width: 390px;
   }
 
   .search-input {
     width: 100%;
-    padding: 7px 32px 7px 12px;
+    padding: 8px 34px 8px 13px;
     border-radius: 9px;
     border: 1px solid var(--line);
     background: rgba(16, 29, 48, 0.92);
     color: var(--text);
     font: inherit;
-    font-size: clamp(11px, 0.78vw, 14px);
+    font-size: clamp(12px, 0.82vw, 15px);
     outline: none;
   }
 
@@ -363,26 +328,26 @@
   .filter-chips {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .chip {
     border: 1px solid var(--line);
-    background: rgba(22, 38, 61, 0.78);
-    color: #c8d6e8;
+    background: rgba(22, 40, 65, 0.84);
+    color: #d0ddec;
     border-radius: 999px;
-    padding: 5px 11px;
+    padding: 6px 12px;
     font: inherit;
-    font-size: clamp(10px, 0.72vw, 13px);
+    font-size: clamp(11px, 0.76vw, 14px);
     font-weight: 700;
     cursor: pointer;
     transition: all 0.16s ease;
   }
 
-  .chip:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+  .chip:hover { border-color: rgba(255, 255, 255, 0.32); color: #fff; }
   .chip.active {
-    background: rgba(82, 214, 232, 0.16);
+    background: rgba(82, 214, 232, 0.18);
     border-color: var(--cyan);
     color: #ffffff;
   }
@@ -390,123 +355,13 @@
   .sort-select {
     border: 1px solid var(--line);
     border-radius: 9px;
-    padding: 6px 9px;
-    background: #16263d;
+    padding: 7px 10px;
+    background: #162841;
     color: var(--text);
     font: inherit;
-    font-size: clamp(10px, 0.72vw, 13px);
+    font-size: clamp(11px, 0.76vw, 14px);
     font-weight: 650;
     cursor: pointer;
-  }
-
-  /* SPOTLIGHT ROTATIVO */
-  .spotlight {
-    background: linear-gradient(90deg, rgba(22, 39, 64, 0.96), rgba(16, 30, 50, 0.94));
-    border: 1px solid rgba(82, 214, 232, 0.28);
-    border-radius: 12px;
-    padding: clamp(7px, 0.8vh, 12px) clamp(13px, 1.1vw, 20px);
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: clamp(11px, 1vw, 20px);
-    position: relative;
-    overflow: hidden;
-    flex: none;
-  }
-
-  .spotlight-progress {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    width: 0%;
-    background: linear-gradient(90deg, var(--cyan), var(--blue), var(--green));
-    transition: width 0.25s linear;
-  }
-
-  .spot-badge {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding-right: clamp(10px, 0.95vw, 16px);
-    border-right: 1px solid var(--line);
-    min-width: clamp(170px, 12.5vw, 245px);
-  }
-
-  .spot-kicker {
-    font-size: clamp(9px, 0.65vw, 12px);
-    font-weight: 850;
-    letter-spacing: 0.09em;
-    color: var(--cyan);
-    text-transform: uppercase;
-  }
-
-  .spot-stage {
-    font-size: clamp(12px, 0.88vw, 16px);
-    font-weight: 850;
-    color: var(--text);
-  }
-
-  .spot-main { min-width: 0; }
-
-  .spot-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 2px;
-  }
-
-  .spot-id {
-    font-size: clamp(10px, 0.74vw, 13px);
-    font-weight: 800;
-    color: #cfe0f5;
-    background: rgba(255, 255, 255, 0.09);
-    padding: 2px 8px;
-    border-radius: 6px;
-    flex: none;
-  }
-
-  .spot-title {
-    font-size: clamp(15px, 1.15vw, 22px);
-    font-weight: 850;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .spot-detail {
-    font-size: clamp(11px, 0.82vw, 15px);
-    color: #c5d3e5;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .spot-side {
-    display: flex;
-    align-items: center;
-    gap: clamp(12px, 1vw, 20px);
-    padding-left: clamp(10px, 0.95vw, 16px);
-    border-left: 1px solid var(--line);
-  }
-
-  .spot-stat-label {
-    font-size: clamp(9px, 0.62vw, 11px);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #8ea1ba;
-    margin-bottom: 2px;
-  }
-
-  .spot-stat-val {
-    font-size: clamp(12px, 0.88vw, 16px);
-    font-weight: 800;
-    color: var(--text);
-    max-width: 210px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   /* STAGE GROUP BAR + BOARD */
@@ -515,28 +370,28 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
 
   .macro-groups {
     display: grid;
     grid-template-columns: 1fr 1fr 3fr;
-    gap: clamp(8px, 0.75vw, 13px);
+    gap: clamp(10px, 0.85vw, 15px);
     flex: none;
   }
 
   .macro-pill {
-    padding: 4px 11px;
-    border-radius: 8px;
-    font-size: clamp(9px, 0.7vw, 12px);
+    padding: 6px 13px;
+    border-radius: 9px;
+    font-size: clamp(11px, 0.8vw, 15px);
     font-weight: 850;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     display: flex;
     align-items: center;
     justify-content: space-between;
     border: 1px solid var(--line);
-    background: rgba(16, 29, 48, 0.78);
+    background: rgba(16, 29, 48, 0.82);
   }
 
   .board {
@@ -544,7 +399,7 @@
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(8px, 0.75vw, 13px);
+    gap: clamp(10px, 0.85vw, 15px);
   }
 
   .board.cols-1 { grid-template-columns: 1fr; }
@@ -553,8 +408,8 @@
   .column {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: clamp(9px, 0.85vw, 14px);
+    border-radius: 15px;
+    padding: clamp(11px, 0.95vw, 16px);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -564,49 +419,50 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: clamp(7px, 0.75vh, 11px);
+    padding-bottom: clamp(8px, 0.85vh, 13px);
     border-bottom: 1px solid var(--line);
-    margin-bottom: clamp(7px, 0.75vh, 11px);
-    gap: 6px;
+    margin-bottom: clamp(9px, 0.9vh, 14px);
+    gap: 8px;
     flex: none;
   }
 
   .column-title-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     min-width: 0;
   }
 
   .column-dot {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     flex: none;
   }
 
   .column-title {
-    font-size: clamp(12px, 0.92vw, 17px);
+    font-size: clamp(14px, 1.08vw, 20px);
     font-weight: 850;
     line-height: 1.15;
+    color: #ffffff;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .column-sub {
     display: block;
-    font-size: clamp(9px, 0.64vw, 12px);
+    font-size: clamp(11px, 0.76vw, 14px);
     color: var(--muted);
     font-weight: 650;
     margin-top: 2px;
   }
 
   .count {
-    font-size: clamp(12px, 0.85vw, 16px);
-    background: rgba(255, 255, 255, 0.1);
-    padding: 3px 9px;
+    font-size: clamp(15px, 1.08vw, 20px);
+    background: rgba(255, 255, 255, 0.11);
+    padding: 4px 12px;
     border-radius: 99px;
-    font-weight: 850;
+    font-weight: 900;
     font-variant-numeric: tabular-nums;
     flex: none;
   }
@@ -617,42 +473,36 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: clamp(7px, 0.8vh, 11px);
-    padding-right: 3px;
+    gap: clamp(9px, 0.95vh, 14px);
+    padding-right: 4px;
     scroll-behavior: smooth;
   }
 
   .board.cols-1 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     align-content: start;
   }
 
-  .cards::-webkit-scrollbar { width: 4px; }
-  .cards::-webkit-scrollbar-thumb { background: #334761; border-radius: 10px; }
+  .cards::-webkit-scrollbar { width: 5px; }
+  .cards::-webkit-scrollbar-thumb { background: #374f6e; border-radius: 10px; }
 
   .card {
     background: var(--card);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-left: 4px solid var(--accent, var(--cyan));
-    border-radius: 11px;
-    padding: clamp(9px, 0.85vw, 14px);
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.17);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-left: 5px solid var(--accent, var(--cyan));
+    border-radius: 12px;
+    padding: clamp(12px, 1.02vw, 18px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
     flex: none;
   }
 
   .card:hover {
     background: var(--card-hover);
+    border-color: rgba(255, 255, 255, 0.22);
     transform: translateY(-1px);
-  }
-
-  .card.is-spotlight {
-    background: var(--card-focus);
-    border-color: rgba(82, 214, 232, 0.65);
-    border-left-color: var(--accent, var(--cyan));
-    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.3), 0 10px 24px rgba(0, 0, 0, 0.28);
   }
 
   .card-top {
@@ -660,41 +510,41 @@
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    margin-bottom: 5px;
+    margin-bottom: 7px;
     flex-wrap: wrap;
   }
 
   .oc-badge {
-    color: #b4c8e0;
-    font-size: clamp(10px, 0.7vw, 12.5px);
-    letter-spacing: 0.05em;
-    font-weight: 800;
-    background: rgba(255, 255, 255, 0.065);
-    padding: 2px 7px;
-    border-radius: 6px;
+    color: #d6e4f5;
+    font-size: clamp(11.5px, 0.82vw, 15px);
+    letter-spacing: 0.04em;
+    font-weight: 850;
+    background: rgba(255, 255, 255, 0.09);
+    padding: 3px 9px;
+    border-radius: 7px;
   }
 
   .pill-tag {
-    font-size: clamp(9px, 0.66vw, 12px);
-    font-weight: 800;
-    padding: 2px 7px;
+    font-size: clamp(10.5px, 0.76vw, 14px);
+    font-weight: 850;
+    padding: 3px 9px;
     border-radius: 99px;
     white-space: nowrap;
     letter-spacing: 0.04em;
   }
 
-  .pill-green  { color: #7af0c2; background: rgba(79, 209, 161, 0.15); border: 1px solid rgba(79, 209, 161, 0.28); }
-  .pill-amber  { color: #ffe094; background: rgba(255, 200, 87, 0.15); border: 1px solid rgba(255, 200, 87, 0.28); }
-  .pill-blue   { color: #a9cbff; background: rgba(109, 158, 255, 0.15); border: 1px solid rgba(109, 158, 255, 0.28); }
-  .pill-purple { color: #d6c7ff; background: rgba(181, 156, 255, 0.15); border: 1px solid rgba(181, 156, 255, 0.28); }
-  .pill-red    { color: #ffb3b3; background: rgba(255, 123, 123, 0.16); border: 1px solid rgba(255, 123, 123, 0.30); }
+  .pill-green  { color: #83f5c8; background: rgba(79, 209, 161, 0.18); border: 1px solid rgba(79, 209, 161, 0.34); }
+  .pill-amber  { color: #ffe4a3; background: rgba(255, 200, 87, 0.18); border: 1px solid rgba(255, 200, 87, 0.34); }
+  .pill-blue   { color: #b5d2ff; background: rgba(109, 158, 255, 0.18); border: 1px solid rgba(109, 158, 255, 0.34); }
+  .pill-purple { color: #dfd2ff; background: rgba(181, 156, 255, 0.18); border: 1px solid rgba(181, 156, 255, 0.34); }
 
   .client-name {
-    margin: 0 0 6px;
-    font-size: clamp(13px, 0.96vw, 17.5px);
-    font-weight: 850;
-    line-height: 1.22;
+    margin: 0 0 8px;
+    font-size: clamp(15px, 1.18vw, 22px);
+    font-weight: 900;
+    line-height: 1.2;
     color: #ffffff;
+    letter-spacing: -0.01em;
     word-break: break-word;
   }
 
@@ -702,71 +552,71 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 5px 8px;
-    margin-bottom: 6px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.055);
-    font-size: clamp(10px, 0.74vw, 13.5px);
+    gap: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
   }
 
   .montador-label {
-    color: #93a7c2;
-    font-weight: 700;
-    font-size: clamp(9px, 0.64vw, 11.5px);
+    color: #a4b8d1;
+    font-weight: 800;
+    font-size: clamp(10px, 0.72vw, 13px);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
   .montador-name {
-    color: #ff9c9c;
-    font-weight: 850;
+    font-size: clamp(12.5px, 0.92vw, 17px);
+    font-weight: 900;
     text-align: right;
   }
 
-  .montador-name.assigned { color: #52d6e8; }
-  .montador-name.pending  { color: #ffc857; }
+  .montador-name.assigned { color: #67e6f7; }
+  .montador-name.pending  { color: #ffd470; }
 
   .card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px 8px;
-    padding-top: 6px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 7px 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .kv-label {
-    color: #8297b2;
-    font-size: clamp(8.5px, 0.6vw, 11px);
-    font-weight: 750;
+    color: #93a9c4;
+    font-size: clamp(9.5px, 0.68vw, 12.5px);
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
   }
 
   .kv-val {
-    color: #e7effa;
-    font-size: clamp(10.5px, 0.74vw, 13.5px);
-    font-weight: 700;
+    color: #f3f7fd;
+    font-size: clamp(12.5px, 0.9vw, 17px);
+    font-weight: 800;
     line-height: 1.2;
   }
 
   .obs-box {
-    margin-top: 6px;
-    padding: 5px 8px;
-    border-radius: 7px;
-    background: rgba(255, 200, 87, 0.13);
-    border: 1px solid rgba(255, 200, 87, 0.28);
-    color: #ffe3a1;
-    font-size: clamp(10px, 0.7vw, 12.5px);
-    font-weight: 700;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(255, 200, 87, 0.16);
+    border: 1px solid rgba(255, 200, 87, 0.36);
+    color: #ffeaaf;
+    font-size: clamp(11.5px, 0.82vw, 15px);
+    font-weight: 800;
     line-height: 1.3;
   }
 
   .empty {
-    color: #7d90a8;
+    color: #8ba0b8;
     text-align: center;
-    padding: 26px 10px;
-    font-size: clamp(12px, 0.85vw, 15px);
+    padding: 32px 12px;
+    font-size: clamp(13px, 0.92vw, 17px);
     line-height: 1.5;
   }
 
@@ -776,7 +626,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 7px 13px;
+    padding: 8px 14px;
     border-radius: 10px;
     background: rgba(16, 29, 48, 0.92);
     border: 1px solid rgba(82, 214, 232, 0.3);
@@ -784,22 +634,22 @@
   }
 
   .tv-slide-bar.show { display: flex; }
-  .slide-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .slide-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .slide-tab {
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.05);
     color: var(--muted);
-    padding: 5px 11px;
+    padding: 6px 13px;
     border-radius: 99px;
     font: inherit;
-    font-size: clamp(10px, 0.75vw, 13.5px);
+    font-size: clamp(11px, 0.82vw, 15px);
     font-weight: 800;
     cursor: pointer;
   }
 
   .slide-tab.active {
-    background: rgba(82, 214, 232, 0.18);
+    background: rgba(82, 214, 232, 0.2);
     border-color: var(--cyan);
     color: #ffffff;
   }
@@ -810,8 +660,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    color: #8ea0b6;
-    font-size: clamp(10px, 0.7vw, 12.5px);
+    color: #93a6be;
+    font-size: clamp(11px, 0.74vw, 13.5px);
     flex: none;
   }
 
@@ -822,22 +672,22 @@
     flex-wrap: wrap;
   }
 
-  .cycle b { color: #dce7f5; font-weight: 750; }
-  .sep { color: #4d6179; }
+  .cycle b { color: #e2ebf7; font-weight: 800; }
+  .sep { color: #546a85; }
 
   .tag {
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 4px 11px;
     border-radius: 99px;
-    color: #bdd0e6;
-    font-weight: 600;
+    color: #c5d6ea;
+    font-weight: 650;
   }
 
   /* MODALS */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(3, 8, 17, 0.8);
+    background: rgba(3, 8, 17, 0.82);
     display: none;
     place-items: center;
     z-index: 999;
@@ -853,12 +703,12 @@
     background: #112036;
     border: 1px solid rgba(82, 214, 232, 0.35);
     border-radius: 16px;
-    padding: 20px 24px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+    padding: 22px 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   }
 
-  .modal h2 { margin: 0 0 8px; font-size: 20px; }
-  .modal p { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .modal h2 { margin: 0 0 8px; font-size: 22px; }
+  .modal p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 
   .modal input {
     width: 100%;
@@ -868,7 +718,7 @@
     background: #091322;
     color: var(--text);
     font: inherit;
-    font-size: 12.5px;
+    font-size: 13px;
     margin-bottom: 11px;
   }
 
@@ -880,10 +730,10 @@
   }
 
   .detail-item {
-    background: rgba(255, 255, 255, 0.045);
+    background: rgba(255, 255, 255, 0.055);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 11px 13px;
   }
 
   .detail-item.full { grid-column: 1 / -1; }
@@ -892,14 +742,14 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: #8ea5c2;
+    color: #93a9c4;
     margin-bottom: 4px;
-    font-weight: 750;
+    font-weight: 800;
   }
 
   .detail-val {
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 750;
     color: #ffffff;
     word-break: break-word;
   }
@@ -928,18 +778,15 @@
   @media (max-width: 1200px) {
     body { overflow: auto; }
     .app { height: auto; min-height: 100vh; }
-    .summary { grid-template-columns: repeat(2, 1fr); }
+    .summary { grid-template-columns: 1fr; }
     .macro-groups { display: none; }
     .board { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
-    .spotlight { grid-template-columns: 1fr; }
-    .spot-badge, .spot-side { border: none; padding: 0; }
     .column { min-height: 320px; }
   }
 
   @media (max-width: 720px) {
     .topbar { flex-direction: column; align-items: flex-start; }
     .right-head { width: 100%; justify-content: space-between; flex-wrap: wrap; }
-    .summary { grid-template-columns: 1fr; }
     .board, .board.cols-3 { grid-template-columns: 1fr; }
     .detail-grid { grid-template-columns: 1fr; }
     .footer { flex-direction: column; align-items: flex-start; }
@@ -958,8 +805,6 @@
     </div>
 
     <div class="right-head">
-      <div class="live-pill" id="liveBadge"><span class="dot"></span> CONECTANDO PLANILHA...</div>
-
       <div class="controls">
         <div class="btn-group">
           <button class="ctrl-btn" id="viewModeBtn" type="button" onclick="toggleViewMode()">📺 Modo TV 3 Etapas</button>
@@ -1005,53 +850,24 @@
     </select>
   </section>
 
-  <section class="spotlight" id="spotlight" aria-label="Obra em destaque">
-    <div class="spot-badge">
-      <span class="spot-kicker" id="spotKicker">● PASSANDO NA TV</span>
-      <span class="spot-stage" id="spotStage">Carregando...</span>
-    </div>
-    <div class="spot-main">
-      <div class="spot-title-row">
-        <span class="spot-id" id="spotId">--</span>
-        <span class="spot-title" id="spotTitle">Carregando obras da planilha...</span>
-      </div>
-      <div class="spot-detail" id="spotDetail">Aguarde a sincronização...</div>
-    </div>
-    <div class="spot-side">
-      <div>
-        <div class="spot-stat-label" id="spotSideLabel1">Montador / Loja</div>
-        <div class="spot-stat-val" id="spotSideVal1">--</div>
-      </div>
-      <div>
-        <div class="spot-stat-label" id="spotSideLabel2">Entrega / Receb.</div>
-        <div class="spot-stat-val" id="spotSideVal2">--</div>
-      </div>
-      <div>
-        <div class="spot-stat-label" id="spotSideLabel3">VL / Valor</div>
-        <div class="spot-stat-val" id="spotSideVal3">--</div>
-      </div>
-    </div>
-    <div class="spotlight-progress" id="spotProgress"></div>
-  </section>
-
   <div class="tv-slide-bar" id="tvSlideBar">
     <div class="slide-tabs">
       <button class="slide-tab active" data-slide="0" onclick="jumpSlide(0)">1. Planejados no Galpão</button>
       <button class="slide-tab" data-slide="1" onclick="jumpSlide(1)">2. Entregues Aguardando Montagens</button>
       <button class="slide-tab" data-slide="2" onclick="jumpSlide(2)">3. Montagens em Andamento (Matriz • Select • Filial)</button>
     </div>
-    <span style="color:var(--muted);font-size:12px;font-weight:700" id="slideCountdown">Próxima etapa em 15 s</span>
+    <span style="color:var(--muted);font-size:13px;font-weight:700" id="slideCountdown">Próxima etapa em 15 s</span>
   </div>
 
   <div class="board-wrap">
     <div class="macro-groups" id="macroGroups">
-      <div class="macro-pill" style="color:var(--cyan);border-color:rgba(82,214,232,.25)">
+      <div class="macro-pill" style="color:var(--cyan);border-color:rgba(82,214,232,.28)">
         <span>1 • Planejados no Galpão</span><span id="macroCount1">0</span>
       </div>
-      <div class="macro-pill" style="color:var(--amber);border-color:rgba(255,200,87,.25)">
+      <div class="macro-pill" style="color:var(--amber);border-color:rgba(255,200,87,.28)">
         <span>2 • Entregues Aguardando Montagens</span><span id="macroCount2">0</span>
       </div>
-      <div class="macro-pill" style="color:var(--green);border-color:rgba(79,209,161,.25)">
+      <div class="macro-pill" style="color:var(--green);border-color:rgba(79,209,161,.28)">
         <span>3 • Montagens em Andamento (Matriz • Select • Filial)</span><span id="macroCount3">0</span>
       </div>
     </div>
@@ -1066,7 +882,7 @@
       <span>Entregues Aguardando Montagem</span><span class="sep">›</span>
       <span>Montagens em Andamento (Matriz / Select / Filial)</span>
     </div>
-    <div class="tag">PLANILHA PUBLICADA • ATUALIZAÇÃO AUTOMÁTICA 20s • CLIQUE NO CARD PARA DETALHES</div>
+    <div class="tag">ATUALIZAÇÃO AUTOMÁTICA 20s • CLIQUE NO CARD PARA DETALHES</div>
   </footer>
 </div>
 
@@ -1159,12 +975,9 @@ let sortMode = "sheet";
 let viewMode = "kanban";
 let carouselSlide = 0;
 let isRotating = true;
-let spotlightIndex = 0;
-let spotlightElapsed = 0;
 let slideElapsed = 0;
 let lastDiagText = "Aguardando primeira sincronização...";
 
-const SPOTLIGHT_DURATION_MS = 10000;
 const SLIDE_DURATION_MS = 15000;
 const TICK_MS = 250;
 
@@ -1292,8 +1105,6 @@ function fetchGvizJsonp(gvizUrl) {
       );
       const colLabels = cols.map(c => String(c.label || "").trim());
       if (colLabels.some(Boolean)) {
-        // Caso o GViz tenha concatenado 2 linhas no label (ex: "PLANEJADOS NO GALPÃO LIBERAÇÃO FINANCEIRA"),
-        // preservamos os labels como linha 0 para o parser detectar os blocos!
         resolve([colLabels, ...rows]);
       } else {
         resolve(rows);
@@ -1348,8 +1159,6 @@ async function fetchMatrixFromUrl(rawUrl) {
 
 /* ============================================================================
    PARSER 2D ESPECÍFICO PARA OS 5 BLOCOS DA PLANILHA CAST
-   Suporta blocos empilhados verticalmente, lado a lado, células mescladas ou
-   títulos centralizados em colunas internas (ex.: PLANEJADOS NO GALPÃO na col C).
    ============================================================================ */
 function detectSectionBanner(cellText) {
   const t = normalize(cellText);
@@ -1395,7 +1204,6 @@ function buildColumnMapFromHeaders(headerSlice, bucketId) {
     else if (h.includes("OBSERVA") || h === "OBS") map.obs = idx;
   });
 
-  // Fallback posicional exato caso algum cabeçalho tenha sido omitido pelo GViz
   if (bucketId === "galpao") {
     if (map.cliente === undefined) map.cliente = 0;
     if (map.contrato === undefined) map.contrato = 1;
@@ -1431,13 +1239,11 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
     return row;
   });
 
-  // 1) Localiza TODOS os títulos de seção (em qualquer linha e qualquer coluna!)
   const anchors = [];
   for (let r = 0; r < grid.length; r++) {
     for (let c = 0; c < maxCols; c++) {
       const bucketId = detectSectionBanner(grid[r][c]);
       if (!bucketId) continue;
-      // Evita duplicar se o mesmo texto apareceu em células vizinhas da mesma linha
       const dupSameRow = anchors.some(a => a.bannerRow === r && a.bucketId === bucketId && Math.abs(a.bannerCol - c) <= 12);
       if (!dupSameRow) {
         anchors.push({ bucketId, bannerRow: r, bannerCol: c, rawTitle: grid[r][c] });
@@ -1447,12 +1253,10 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
 
   if (!anchors.length) return { items: [], anchors: [] };
 
-  // 2) Para cada âncora, identifica a linha de cabeçalho vermelho (CLIENTE | CONTRATO | ...) e seu intervalo [startCol, endCol]
   for (const a of anchors) {
     let headerRow = -1;
     let startCol = -1;
 
-    // Caso o GViz tenha mesclado o banner e o cabeçalho na própria linha 0
     if (a.bannerRow === 0) {
       for (let cc = a.bannerCol; cc >= Math.max(0, a.bannerCol - 8); cc--) {
         if (isClienteHeaderCell(grid[0][cc])) {
@@ -1463,7 +1267,6 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       }
     }
 
-    // Procura "CLIENTE" na linha logo abaixo (ou até 2 linhas abaixo) perto da coluna do banner
     if (headerRow < 0) {
       for (let dr = 1; dr <= 2 && a.bannerRow + dr < grid.length; dr++) {
         const rr = a.bannerRow + dr;
@@ -1488,7 +1291,6 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
 
     const defaultWidth = a.bucketId === "galpao" ? 7 : 12;
     if (headerRow < 0) {
-      // Fallback caso o cabeçalho vermelho tenha sido perdido
       headerRow = a.bannerRow;
       startCol = a.bucketId === "galpao" ? Math.max(0, a.bannerCol - 2) : Math.max(0, a.bannerCol);
       a.headerRow = headerRow;
@@ -1497,7 +1299,6 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       a.endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
       a.colMap = buildColumnMapFromHeaders([], a.bucketId);
     } else {
-      // Define endCol de forma contígua sem invadir eventual tabela vizinha à direita
       let endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
       for (let cc = startCol + 1; cc < Math.min(maxCols, startCol + 14); cc++) {
         const cellH = grid[headerRow][cc];
@@ -1518,12 +1319,10 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
     }
   }
 
-  // 3) Extrai as linhas de cada âncora até o próximo bloco que sobreponha as mesmas colunas
   const items = [];
   let seq = startSeq;
 
   for (const a of anchors) {
-    // Descobre onde termina este bloco verticalmente
     let limitRow = grid.length;
     for (const other of anchors) {
       if (other === a) continue;
@@ -1540,7 +1339,6 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       const nonEmpty = slice.filter(Boolean);
       if (!nonEmpty.length) continue;
 
-      // Ignora eventual repetição de cabeçalho ou linha de totalização
       const firstNorm = normalize(slice[a.colMap.cliente] || "");
       if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES") continue;
       if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA)\b/.test(normalize(nonEmpty.join(" ")))) continue;
@@ -1605,7 +1403,6 @@ async function refreshData() {
     const hasGalpao = allItems.some(i => i.stage === "galpao");
     const hasOther = allItems.some(i => i.stage !== "galpao");
 
-    // Se o usuário configurou um 2º link, OU se uma das duas partes ficou em outra aba (gid=1038532423), busca automaticamente
     const secondUrlToTry = url2 || ((!hasGalpao || !hasOther) ? SECONDARY_AUTO_FALLBACK_URL : "");
     if (secondUrlToTry) {
       try {
@@ -1632,20 +1429,15 @@ async function refreshData() {
       const nowStr = new Intl.DateTimeFormat("pt-BR", {
         hour: "2-digit", minute: "2-digit", second: "2-digit"
       }).format(new Date());
-      document.getElementById("liveBadge").innerHTML = '<span class="dot"></span> PLANILHA CONECTADA';
-      document.getElementById("refreshStatus").textContent = `Atualizado às ${nowStr} • ${obras.length} obras • Sync 20 s`;
+      document.getElementById("refreshStatus").textContent = `Atualizado às ${nowStr} • Sync 20 s`;
       renderAll();
     } else {
-      document.getElementById("liveBadge").innerHTML =
-        '<span class="dot" style="background:#ffc857;box-shadow:0 0 12px #ffc857"></span> VERIFICAR ABA';
-      document.getElementById("refreshStatus").textContent = "Conectado, mas nenhum dos 5 títulos foi achado • Clique em ⚙ Planilha";
+      document.getElementById("refreshStatus").textContent = "Verificar aba em ⚙ Planilha";
       renderAll();
     }
   } catch (err) {
-    lastDiagText = `Erro ao ler planilha: ${err.message}\nExibindo snapshot salvo até reconectar.`;
-    document.getElementById("liveBadge").innerHTML =
-      '<span class="dot" style="background:#ffc857;box-shadow:0 0 12px #ffc857"></span> EXIBINDO DADO SALVO';
-    document.getElementById("refreshStatus").textContent = "Falha de rede • Nova tentativa em 20 s";
+    lastDiagText = `Erro ao ler planilha: ${err.message}`;
+    document.getElementById("refreshStatus").textContent = "Nova tentativa de atualização em 20 s";
     renderAll();
   }
 }
@@ -1699,6 +1491,10 @@ function sumValor(arr) {
   return arr.reduce((acc, item) => acc + parseCurrencyBRL(item.valor), 0);
 }
 
+function toggleMetricFilter(filterId) {
+  setFilter(activeFilter === filterId ? "all" : filterId);
+}
+
 function renderSummary() {
   const gGalpao = obras.filter(o => o.stage === "galpao");
   const gAguard = obras.filter(o => o.stage === "aguardando");
@@ -1707,88 +1503,51 @@ function renderSummary() {
   const gFilial = obras.filter(o => o.stage === "montagem_filial");
   const gMont   = [...gMatriz, ...gSelect, ...gFilial];
 
-  const total = obras.length;
-  const totalVL = sumVL(obras);
   const montValor = sumValor(gMont);
-  const pct = n => total ? `${Math.round((n / total) * 100)}%` : "0%";
-  const montPct = n => gMont.length ? `${Math.round((n / gMont.length) * 100)}%` : "0%";
 
   document.getElementById("macroCount1").textContent = `${gGalpao.length} obras • ${sumVL(gGalpao).toLocaleString("pt-BR")} VL`;
   document.getElementById("macroCount2").textContent = `${gAguard.length} obras • ${sumVL(gAguard).toLocaleString("pt-BR")} VL`;
   document.getElementById("macroCount3").textContent = `${gMont.length} obras • ${sumVL(gMont).toLocaleString("pt-BR")} VL`;
 
   document.getElementById("summary").innerHTML = `
-    <button class="metric ${activeFilter === "all" ? "selected" : ""}" onclick="setFilter('all')">
-      <div class="metric-top">
-        <span class="metric-label">Total de Obras Ativas</span>
-        <span style="color:#52d6e8;font-size:17px">◉</span>
-      </div>
-      <div class="metric-val-row">
-        <span class="metric-value" style="color:#ffffff">${total}</span>
-        <span class="metric-vl">${totalVL.toLocaleString("pt-BR")} VL</span>
-      </div>
-      <div class="metric-sub"><span>3 etapas monitoradas</span><span>100%</span></div>
-    </button>
-
-    <button class="metric ${activeFilter === "galpao" ? "selected" : ""}" onclick="setFilter('galpao')">
-      <div class="metric-top">
+    <button class="metric ${activeFilter === "galpao" ? "selected" : ""}" onclick="toggleMetricFilter('galpao')">
+      <div class="metric-left">
         <span class="metric-label">Planejados no Galpão</span>
-        <span style="color:#52d6e8;font-size:17px">▦</span>
+        <div class="metric-sub"><span>No depósito aguardando saída</span></div>
       </div>
-      <div class="metric-val-row">
+      <div class="metric-right">
         <span class="metric-value" style="color:#52d6e8">${gGalpao.length}</span>
         <span class="metric-vl">${sumVL(gGalpao).toLocaleString("pt-BR")} VL</span>
       </div>
-      <div class="metric-sub"><span>No depósito</span><span>${pct(gGalpao.length)}</span></div>
     </button>
 
-    <button class="metric ${activeFilter === "aguardando" ? "selected" : ""}" onclick="setFilter('aguardando')">
-      <div class="metric-top">
-        <span class="metric-label">Entregues Aguard. Montagem</span>
-        <span style="color:#ffc857;font-size:17px">⏱</span>
+    <button class="metric ${activeFilter === "aguardando" ? "selected" : ""}" onclick="toggleMetricFilter('aguardando')">
+      <div class="metric-left">
+        <span class="metric-label">Entregues Aguardando Montagens</span>
+        <div class="metric-sub"><span>Fila de montagem no cliente</span></div>
       </div>
-      <div class="metric-val-row">
+      <div class="metric-right">
         <span class="metric-value" style="color:#ffc857">${gAguard.length}</span>
         <span class="metric-vl">${sumVL(gAguard).toLocaleString("pt-BR")} VL</span>
       </div>
-      <div class="metric-sub"><span>Fila de montagem</span><span>${pct(gAguard.length)}</span></div>
     </button>
 
-    <button class="metric ${activeFilter === "montagem_all" ? "selected" : ""}" onclick="setFilter('montagem_all')">
-      <div class="metric-top">
+    <button class="metric ${activeFilter === "montagem_all" ? "selected" : ""}" onclick="toggleMetricFilter('montagem_all')">
+      <div class="metric-left">
         <span class="metric-label">Montagens em Andamento</span>
-        <span style="color:#4fd1a1;font-size:17px">⚒</span>
+        <div class="metric-sub">
+          <div class="unit-pills">
+            <span class="unit-pill" style="color:#6d9eff">Matriz: ${gMatriz.length}</span>
+            <span class="unit-pill" style="color:#b59cff">Select: ${gSelect.length}</span>
+            <span class="unit-pill" style="color:#4fd1a1">Filial: ${gFilial.length}</span>
+          </div>
+        </div>
       </div>
-      <div class="metric-val-row">
+      <div class="metric-right">
         <span class="metric-value" style="color:#4fd1a1">${gMont.length}</span>
         <span class="metric-vl">${montValor ? formatBRL(montValor) : `${sumVL(gMont).toLocaleString("pt-BR")} VL`}</span>
       </div>
-      <div class="metric-sub">
-        <div class="unit-pills">
-          <span class="unit-pill" style="color:#6d9eff">M: ${gMatriz.length}</span>
-          <span class="unit-pill" style="color:#b59cff">S: ${gSelect.length}</span>
-          <span class="unit-pill" style="color:#4fd1a1">F: ${gFilial.length}</span>
-        </div>
-        <span>${pct(gMont.length)}</span>
-      </div>
     </button>
-
-    <div class="metric" style="cursor:default">
-      <div class="metric-top">
-        <span class="metric-label">Montagens por Unidade</span>
-        <span style="color:#b59cff;font-size:13px;font-weight:800">${sumVL(gMont).toLocaleString("pt-BR")} VL</span>
-      </div>
-      <div class="dist-bar">
-        <div class="dist-seg" style="width:${montPct(gMatriz.length)};background:#6d9eff"></div>
-        <div class="dist-seg" style="width:${montPct(gSelect.length)};background:#b59cff"></div>
-        <div class="dist-seg" style="width:${montPct(gFilial.length)};background:#4fd1a1"></div>
-      </div>
-      <div class="metric-sub">
-        <span style="color:#6d9eff">Matriz ${montPct(gMatriz.length)}</span>
-        <span style="color:#b59cff">Select ${montPct(gSelect.length)}</span>
-        <span style="color:#4fd1a1">Filial ${montPct(gFilial.length)}</span>
-      </div>
-    </div>
   `;
 }
 
@@ -1813,63 +1572,10 @@ function lojaPillClass(loja) {
   return "pill-amber";
 }
 
-function renderSpotlight() {
-  const list = getFilteredObras();
-  const spotEl = document.getElementById("spotlight");
-  if (!list.length) {
-    spotEl.style.display = "none";
-    return;
-  }
-  spotEl.style.display = "grid";
-
-  if (spotlightIndex >= list.length) spotlightIndex = 0;
-  const cur = list[spotlightIndex];
-  const bucket = BUCKET_MAP[cur.stage] || BUCKETS[0];
-
-  document.getElementById("spotKicker").textContent =
-    `${isRotating ? "● EM DESTAQUE NA TV" : "⏸ PAUSADO"} (${spotlightIndex + 1}/${list.length})`;
-  const stageEl = document.getElementById("spotStage");
-  stageEl.textContent = bucket.group === 3 ? `${bucket.title} • ${bucket.short}` : bucket.title;
-  stageEl.style.color = bucket.color;
-
-  document.getElementById("spotId").textContent = cur.contrato ? `CONT. ${cur.contrato}` : `#${cur.seq}`;
-  document.getElementById("spotTitle").textContent = cur.cliente;
-
-  const details = [];
-  if (cur.liberacao) details.push(`Financeiro: ${cur.liberacao}`);
-  if (cur.recebimento) details.push(`Receb.: ${cur.recebimento}`);
-  if (cur.entrega) details.push(`Entrega: ${cur.entrega}`);
-  if (cur.inicioMontagem) details.push(`Início Mont.: ${cur.inicioMontagem}`);
-  if (cur.previsaoTermino) details.push(`Prev. Término: ${cur.previsaoTermino}`);
-  if (cur.obs) details.push(`Obs: ${cur.obs}`);
-  document.getElementById("spotDetail").textContent = details.join("  •  ") || bucket.sub;
-
-  document.getElementById("spotSideLabel1").textContent = cur.stage === "galpao" ? "Loja / Financeiro" : "Montador";
-  document.getElementById("spotSideVal1").textContent = cur.stage === "galpao"
-    ? `${cur.loja || "--"} • ${cur.liberacao || "--"}`
-    : (cur.montador || "A definir");
-
-  document.getElementById("spotSideLabel2").textContent = cur.stage === "galpao" ? "Recebimento" : (cur.previsaoTermino ? "Prev. Término" : "Data Entrega");
-  document.getElementById("spotSideVal2").textContent = cur.stage === "galpao"
-    ? (cur.recebimento || "--")
-    : (cur.previsaoTermino || cur.entrega || "--");
-
-  document.getElementById("spotSideLabel3").textContent = cur.valor ? "VL • Valor" : "Volumes (VL)";
-  document.getElementById("spotSideVal3").textContent = cur.valor
-    ? `${cur.vl ? cur.vl + " VL • " : ""}${cur.valor}`
-    : (cur.vl ? `${cur.vl} VL` : "--");
-
-  document.querySelectorAll(".card").forEach(el => {
-    el.classList.toggle("is-spotlight", el.dataset.uid === cur.uid);
-  });
-}
-
-function renderCardHtml(item, bucket, isSpot) {
-  const spotCls = isSpot ? " is-spotlight" : "";
+function renderCardHtml(item, bucket) {
   const isGalpao = item.stage === "galpao";
   const isMontagem = item.stage.startsWith("montagem_");
 
-  // Badges do topo do card
   let rightBadges = "";
   if (isGalpao) {
     if (item.liberacao) {
@@ -1891,7 +1597,6 @@ function renderCardHtml(item, bucket, isSpot) {
     }
   }
 
-  // Faixa de montador (destacada para Aguardando e Montagens)
   let montadorHtml = "";
   if (!isGalpao) {
     const hasMont = Boolean(item.montador);
@@ -1903,7 +1608,6 @@ function renderCardHtml(item, bucket, isSpot) {
       </div>`;
   }
 
-  // Grade de informações
   const kvs = [];
   if (isGalpao) {
     kvs.push(["Receb. Depósito", item.recebimento || "--"]);
@@ -1928,10 +1632,10 @@ function renderCardHtml(item, bucket, isSpot) {
   const obsHtml = item.obs ? `<div class="obs-box">⚠ ${escapeHtml(item.obs)}</div>` : "";
 
   return `
-    <article class="card${spotCls}" style="--accent:${bucket.color}" data-uid="${escapeHtml(item.uid)}" onclick="openDetailModal(this.dataset.uid)">
+    <article class="card" style="--accent:${bucket.color}" data-uid="${escapeHtml(item.uid)}" onclick="openDetailModal(this.dataset.uid)">
       <div class="card-top">
         <span class="oc-badge">${escapeHtml(item.contrato ? "CONT. " + item.contrato : "#" + item.seq)}</span>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${rightBadges}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${rightBadges}</div>
       </div>
       <h3 class="client-name">${escapeHtml(item.cliente)}</h3>
       ${montadorHtml}
@@ -1952,13 +1656,12 @@ function renderBoard() {
   macro.style.display = (viewMode === "kanban" && activeFilter === "all") ? "grid" : "none";
 
   const filtered = getFilteredObras();
-  const currentSpotUid = filtered.length ? filtered[spotlightIndex % filtered.length].uid : "";
 
   board.innerHTML = visibleBuckets.map(bucket => {
     const items = filtered.filter(o => o.stage === bucket.id);
     const colVL = sumVL(items);
     const cardsHtml = items.length
-      ? items.map(item => renderCardHtml(item, bucket, item.uid === currentSpotUid)).join("")
+      ? items.map(item => renderCardHtml(item, bucket)).join("")
       : `<div class="empty">Nenhuma obra nesta etapa.</div>`;
 
     const displayTitle = bucket.group === 3 ? `Montagens • ${bucket.short}` : bucket.title;
@@ -1984,7 +1687,6 @@ function renderBoard() {
 function renderAll() {
   renderSummary();
   renderBoard();
-  renderSpotlight();
   document.querySelectorAll("#filterChips .chip").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.filter === activeFilter);
   });
@@ -1992,8 +1694,6 @@ function renderAll() {
 
 function setFilter(filterId) {
   activeFilter = filterId;
-  spotlightIndex = 0;
-  spotlightElapsed = 0;
   if (viewMode === "carousel") {
     viewMode = "kanban";
     updateViewModeUI();
@@ -2004,7 +1704,6 @@ function setFilter(filterId) {
 function onSearchInput() {
   searchQuery = document.getElementById("searchInput").value;
   document.getElementById("searchClear").classList.toggle("show", searchQuery.length > 0);
-  spotlightIndex = 0;
   renderAll();
 }
 
@@ -2057,7 +1756,6 @@ function toggleRotation() {
   const btn = document.getElementById("playPauseBtn");
   btn.textContent = isRotating ? "⏸ Pausar" : "▶ Retomar";
   btn.classList.toggle("paused", !isRotating);
-  renderSpotlight();
 }
 
 function toggleCleanMode() {
@@ -2138,23 +1836,9 @@ function resetSheetUrls() {
   refreshData();
 }
 
-/* ROTAÇÃO AUTOMÁTICA TV 43" */
+/* ROTAÇÃO E ROLAGEM AUTOMÁTICA TV 43" */
 function tickTV() {
   if (!isRotating) return;
-
-  const list = getFilteredObras();
-  if (list.length > 1) {
-    spotlightElapsed += TICK_MS;
-    const pct = Math.min(100, (spotlightElapsed / SPOTLIGHT_DURATION_MS) * 100);
-    document.getElementById("spotProgress").style.width = `${pct}%`;
-    if (spotlightElapsed >= SPOTLIGHT_DURATION_MS) {
-      spotlightElapsed = 0;
-      spotlightIndex = (spotlightIndex + 1) % list.length;
-      renderSpotlight();
-    }
-  } else {
-    document.getElementById("spotProgress").style.width = "100%";
-  }
 
   if (viewMode === "carousel") {
     slideElapsed += TICK_MS;
