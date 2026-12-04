@@ -942,7 +942,6 @@ const FALLBACK_OBRAS = [
   { uid:"fb_2", seq:2, stage:"galpao", cliente:"QUEREN HAPUQUE", contrato:"168301", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"249", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
   { uid:"fb_3", seq:3, stage:"galpao", cliente:"RICHARD CARVALHO", contrato:"230201", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"236", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
   { uid:"fb_4", seq:4, stage:"galpao", cliente:"GABRIELA FIRMINO", contrato:"166503", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"123", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
-  { uid:"fb_5", seq:5, stage:"galpao", cliente:"DANIELE DA SILVA", contrato:"273002", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"108", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
   { uid:"fb_6", seq:6, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"83401", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"28", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
   { uid:"fb_7", seq:7, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"87101", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"25", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", valor:"", obs:"" },
 
@@ -1334,15 +1333,40 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
       }
     }
 
+    let blockItems = 0;
+    let firstRowUsed = -1;
+    let lastRowUsed = -1;
+
     for (let r = a.dataStartRow; r < limitRow; r++) {
       const slice = grid[r].slice(a.startCol, a.endCol + 1);
       const nonEmpty = slice.filter(Boolean);
-      if (!nonEmpty.length) continue;
 
-      const firstNorm = normalize(slice[a.colMap.cliente] || "");
-      if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES") continue;
-      if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA)\b/.test(normalize(nonEmpty.join(" ")))) continue;
+      // Interrompe imediatamente na primeira linha em branco após o início dos dados do bloco
+      if (!nonEmpty.length) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
+      // Interrompe se encontrar qualquer outro banner conhecido
       if (slice.some(c => detectSectionBanner(c))) break;
+
+      // Interrompe se encontrar cabeçalho repetido de uma nova tabela abaixo
+      const firstNorm = normalize(slice[a.colMap.cliente] || "");
+      const normSlice = slice.map(normalize);
+      const headerLikeCount = normSlice.filter(v =>
+        v === "CLIENTE" || v === "CLIENTES" || v === "CONTRATO" || v === "LOJA" ||
+        v.includes("LIBERACAO") || v.includes("RECEBIMENTO") || v === "MONTADOR" || v === "DATA ENTREGA"
+      ).length;
+      if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES" || headerLikeCount >= 2) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
+      // Interrompe em linhas de totalização / resumo
+      if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA|RESUMO)\b/.test(normalize(nonEmpty.join(" ")))) {
+        if (blockItems > 0) break;
+        continue;
+      }
 
       const get = key => {
         const idx = a.colMap[key];
@@ -1351,14 +1375,28 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
 
       const cliente = get("cliente");
       const contrato = get("contrato");
+      const lojaRaw = get("loja");
+      const receb = get("recebimento");
+      const vlRaw = get("vl");
+
+      // Interrompe se encontrar um banner/título de outra seção não mapeada (célula única sem contrato/loja/data/VL)
+      if (nonEmpty.length === 1 && !contrato && !lojaRaw && !receb && !vlRaw) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
       if (!cliente && !contrato) continue;
 
-      let loja = get("loja");
+      let loja = lojaRaw;
       if (!loja) {
         if (a.bucketId === "montagem_matriz") loja = "MATRIZ";
         else if (a.bucketId === "montagem_select") loja = "SELECT";
         else if (a.bucketId === "montagem_filial") loja = "FILIAL";
       }
+
+      if (firstRowUsed < 0) firstRowUsed = r + 1;
+      lastRowUsed = r + 1;
+      blockItems++;
 
       items.push({
         uid: `${a.bucketId}_${seq}_${contrato || cliente}`,
@@ -1368,18 +1406,20 @@ function parseCastObrasMatrix(matrix, startSeq = 1) {
         contrato,
         loja,
         liberacao: get("liberacao"),
-        recebimento: get("recebimento"),
+        recebimento: receb,
         entrega: get("entrega"),
         inicioMontagem: get("inicioMontagem"),
         montador: get("montador"),
         projetista: get("projetista"),
         previsaoTermino: get("previsaoTermino"),
-        vl: get("vl"),
+        vl: vlRaw,
         sper: get("sper"),
         valor: get("valor"),
         obs: get("obs")
       });
     }
+    a.extractedCount = blockItems;
+    a.rowSpan = firstRowUsed > 0 ? `L${firstRowUsed}-L${lastRowUsed}` : "vazio";
   }
 
   return { items, anchors };
@@ -1397,7 +1437,7 @@ async function refreshData() {
     const res1 = await fetchMatrixFromUrl(url1);
     const parsed1 = parseCastObrasMatrix(res1.matrix, 1);
     diagLines.push(`Fonte 1 (${res1.via}): ${res1.matrix.length} linhas -> ${parsed1.items.length} obras`);
-    diagLines.push(`Blocos encontrados: ${parsed1.anchors.map(a => `${a.bucketId} [L${a.bannerRow+1}, C${a.startCol+1}-C${a.endCol+1}]`).join(" | ") || "nenhum"}`);
+    diagLines.push(`Blocos Fonte 1: ${parsed1.anchors.map(a => `${a.bucketId} (${a.extractedCount} itens, ${a.rowSpan}, C${a.startCol+1}-C${a.endCol+1})`).join(" | ") || "nenhum"}`);
 
     let allItems = [...parsed1.items];
     const hasGalpao = allItems.some(i => i.stage === "galpao");
@@ -1413,16 +1453,17 @@ async function refreshData() {
         if (extraItems.length) {
           allItems = [...allItems, ...extraItems];
         }
-        diagLines.push(`Fonte 2 (${res2.via}): ${extraItems.length} obras complementares`);
+        diagLines.push(`Fonte 2 (${res2.via}): ${extraItems.length} obras | Blocos: ${parsed2.anchors.map(a => `${a.bucketId} (${a.extractedCount}, ${a.rowSpan})`).join(" | ") || "nenhum"}`);
       } catch (e2) {
         diagLines.push(`Fonte 2 não utilizada: ${e2.message}`);
       }
     }
 
-    const preview = res1.matrix.slice(0, 6)
-      .map((row, idx) => `L${idx + 1}: ${row.filter(Boolean).slice(0, 7).join(" | ")}`)
-      .join("\n");
-    lastDiagText = [...diagLines, "--- Prévia da planilha ---", preview].join("\n");
+    const galpaoList = allItems.filter(i => i.stage === "galpao");
+    const galpaoPreview = galpaoList.length
+      ? `Galpão (${galpaoList.length}): ` + galpaoList.slice(0, 8).map(g => `${g.cliente} (${g.contrato})`).join(", ") + (galpaoList.length > 8 ? ` ... +${galpaoList.length - 8} itens` : "")
+      : "Galpão: 0 itens";
+    lastDiagText = [...diagLines, galpaoPreview].join("\n");
 
     if (allItems.length > 0) {
       obras = allItems;
