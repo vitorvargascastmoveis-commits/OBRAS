@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Painel Status de Obras | CAST Móveis Planejados</title>
+<style>
+  :root {
+    --bg: #07101e;
+    --bg-grad: radial-gradient(circle at 10% 8%, rgba(82, 214, 232, 0.10), transparent 36%),
+               radial-gradient(circle at 90% 10%, rgba(109, 158, 255, 0.10), transparent 38%),
+               radial-gradient(circle at 50% 100%, rgba(79, 209, 161, 0.06), transparent 45%),
+               #07101e;
+    --panel: rgba(15, 28, 47, 0.92);
+    --card: #162841;
+    --card-hover: #1e3556;
+    --text: #f8fbff;
+    --muted: #b2c3d9;
+    --line: rgba(255, 255, 255, 0.14);
+    --cyan: #52d6e8;
+    --blue: #6d9eff;
+    --amber: #ffc857;
+    --green: #4fd1a1;
+    --purple: #b59cff;
+    --red: #ff7b7b;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-grad);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.tv-idle { cursor: none; }
+
+  .app {
+    width: 100vw;
+    height: 100vh;
+    padding: clamp(12px, 1.3vh, 22px) clamp(16px, 1.5vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.1vh, 16px);
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex: none;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.1vw, 18px);
+    min-width: 0;
+  }
+
+  .mark {
+    width: clamp(48px, 3.3vw, 64px);
+    height: clamp(48px, 3.3vw, 64px);
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    color: #06111c;
+    font-weight: 900;
+    font-size: clamp(16px, 1.15vw, 23px);
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--cyan), #7da9ff);
+    box-shadow: 0 10px 28px rgba(82, 214, 232, 0.28);
+    flex: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(24px, 2vw, 38px);
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    margin-top: 3px;
+    font-size: clamp(13px, 0.96vw, 19px);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .right-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1vw, 18px);
+    flex: none;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .ctrl-btn {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 11px;
+    color: var(--text);
+    background: #162841;
+    font: inherit;
+    font-size: clamp(11px, 0.76vw, 14px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .ctrl-btn:hover {
+    background: #233b5c;
+    border-color: rgba(82, 214, 232, 0.5);
+  }
+
+  .ctrl-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(82, 214, 232, 0.14);
+  }
+
+  .ctrl-btn.paused {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(255, 200, 87, 0.14);
+  }
+
+  .refresh-status {
+    color: var(--muted);
+    font-size: clamp(11px, 0.7vw, 13px);
+    font-weight: 500;
+  }
+
+  .datebox {
+    text-align: right;
+    min-width: clamp(145px, 10vw, 210px);
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+
+  .time {
+    font-size: clamp(26px, 2.1vw, 42px);
+    font-weight: 850;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .date {
+    color: var(--muted);
+    font-size: clamp(12px, 0.84vw, 16px);
+    margin-top: 4px;
+    text-transform: capitalize;
+  }
+
+  /* KPI SUMMARY (3 ETAPAS PRINCIPAIS) */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 0.9vw, 16px);
+    flex: none;
+  }
+
+  .metric {
+    background: linear-gradient(135deg, #152740, #101e33);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(10px, 1.05vh, 16px) clamp(14px, 1.2vw, 22px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+  }
+
+  .metric:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, #1a304f, #13243b);
+  }
+
+  .metric.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(82, 214, 232, 0.4);
+  }
+
+  .metric-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .metric-label {
+    color: #d6e2f2;
+    font-size: clamp(13px, 1vw, 19px);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .metric-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: clamp(11px, 0.8vw, 15px);
+    color: #a9bdd6;
+    font-weight: 650;
+  }
+
+  .metric-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex: none;
+  }
+
+  .metric-value {
+    font-size: clamp(30px, 2.5vw, 48px);
+    line-height: 0.95;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-vl {
+    font-size: clamp(11px, 0.82vw, 15px);
+    color: #cddbef;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .unit-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .unit-pill {
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: clamp(11px, 0.78vw, 14px);
+    font-weight: 850;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* INTERACTIVE FILTER BAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex: none;
+    flex-wrap: wrap;
+  }
+
+  body.tv-clean .toolbar { display: none; }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 390px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 8px 34px 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(16, 29, 48, 0.92);
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(12px, 0.82vw, 15px);
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(82, 214, 232, 0.18);
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    display: none;
+  }
+
+  .search-clear.show { display: block; }
+
+  .filter-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: rgba(22, 40, 65, 0.84);
+    color: #d0ddec;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: clamp(11px, 0.76vw, 14px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .chip:hover { border-color: rgba(255, 255, 255, 0.32); color: #fff; }
+  .chip.active {
+    background: rgba(82, 214, 232, 0.18);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .sort-select {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 10px;
+    background: #162841;
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(11px, 0.76vw, 14px);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  /* STAGE GROUP BAR + BOARD */
+  .board-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .board {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(10px, 0.85vw, 15px);
+  }
+
+  .board.cols-1 { grid-template-columns: 1fr; }
+  .board.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .column {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: clamp(11px, 0.95vw, 16px);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .column-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: clamp(8px, 0.85vh, 13px);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: clamp(9px, 0.9vh, 14px);
+    gap: 8px;
+    flex: none;
+  }
+
+  .column-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .column-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .column-title {
+    font-size: clamp(14px, 1.08vw, 20px);
+    font-weight: 850;
+    line-height: 1.15;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .column-sub {
+    display: block;
+    font-size: clamp(11px, 0.76vw, 14px);
+    color: var(--muted);
+    font-weight: 650;
+    margin-top: 2px;
+  }
+
+  .count {
+    font-size: clamp(15px, 1.08vw, 20px);
+    background: rgba(255, 255, 255, 0.11);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .cards {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(9px, 0.95vh, 14px);
+    padding-right: 4px;
+    scroll-behavior: smooth;
+  }
+
+  .board.cols-1 .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-content: start;
+  }
+
+  .cards::-webkit-scrollbar { width: 5px; }
+  .cards::-webkit-scrollbar-thumb { background: #374f6e; border-radius: 10px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-left: 5px solid var(--accent, var(--cyan));
+    border-radius: 12px;
+    padding: clamp(12px, 1.02vw, 18px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    flex: none;
+  }
+
+  .card:hover {
+    background: var(--card-hover);
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+
+  .oc-badge {
+    color: #d6e4f5;
+    font-size: clamp(11.5px, 0.82vw, 15px);
+    letter-spacing: 0.04em;
+    font-weight: 850;
+    background: rgba(255, 255, 255, 0.09);
+    padding: 3px 9px;
+    border-radius: 7px;
+  }
+
+  .pill-tag {
+    font-size: clamp(10.5px, 0.76vw, 14px);
+    font-weight: 850;
+    padding: 3px 9px;
+    border-radius: 99px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  .pill-green  { color: #83f5c8; background: rgba(79, 209, 161, 0.18); border: 1px solid rgba(79, 209, 161, 0.34); }
+  .pill-amber  { color: #ffe4a3; background: rgba(255, 200, 87, 0.18); border: 1px solid rgba(255, 200, 87, 0.34); }
+  .pill-blue   { color: #b5d2ff; background: rgba(109, 158, 255, 0.18); border: 1px solid rgba(109, 158, 255, 0.34); }
+  .pill-purple { color: #dfd2ff; background: rgba(181, 156, 255, 0.18); border: 1px solid rgba(181, 156, 255, 0.34); }
+
+  .client-name {
+    margin: 0 0 8px;
+    font-size: clamp(15px, 1.18vw, 22px);
+    font-weight: 900;
+    line-height: 1.2;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+
+  .montador-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .montador-label {
+    color: #a4b8d1;
+    font-weight: 800;
+    font-size: clamp(10px, 0.72vw, 13px);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .montador-name {
+    font-size: clamp(12.5px, 0.92vw, 17px);
+    font-weight: 900;
+    text-align: right;
+  }
+
+  .montador-name.assigned { color: #67e6f7; }
+  .montador-name.pending  { color: #ffd470; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .kv-label {
+    color: #93a9c4;
+    font-size: clamp(9.5px, 0.68vw, 12.5px);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+
+  .kv-val {
+    color: #f3f7fd;
+    font-size: clamp(12.5px, 0.9vw, 17px);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .obs-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(255, 200, 87, 0.16);
+    border: 1px solid rgba(255, 200, 87, 0.36);
+    color: #ffeaaf;
+    font-size: clamp(11.5px, 0.82vw, 15px);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .empty {
+    color: #8ba0b8;
+    text-align: center;
+    padding: 32px 12px;
+    font-size: clamp(13px, 0.92vw, 17px);
+    line-height: 1.5;
+  }
+
+  /* CAROUSEL TV INDICATOR */
+  .tv-slide-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(16, 29, 48, 0.92);
+    border: 1px solid rgba(82, 214, 232, 0.3);
+    flex: none;
+  }
+
+  .tv-slide-bar.show { display: flex; }
+  .slide-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .slide-tab {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 99px;
+    font: inherit;
+    font-size: clamp(11px, 0.82vw, 15px);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .slide-tab.active {
+    background: rgba(82, 214, 232, 0.2);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  /* FOOTER */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #93a6be;
+    font-size: clamp(11px, 0.74vw, 13.5px);
+    flex: none;
+  }
+
+  .cycle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .cycle b { color: #e2ebf7; font-weight: 800; }
+  .sep { color: #546a85; }
+
+  .tag {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 4px 11px;
+    border-radius: 99px;
+    color: #c5d6ea;
+    font-weight: 650;
+  }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 8, 17, 0.82);
+    display: none;
+    place-items: center;
+    z-index: 999;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal {
+    width: min(740px, 95vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #112036;
+    border: 1px solid rgba(82, 214, 232, 0.35);
+    border-radius: 16px;
+    padding: 22px 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal h2 { margin: 0 0 8px; font-size: 22px; }
+  .modal p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+
+  .modal input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: #091322;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    margin-bottom: 11px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .detail-item {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+
+  .detail-item.full { grid-column: 1 / -1; }
+
+  .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #93a9c4;
+    margin-bottom: 4px;
+    font-weight: 800;
+  }
+
+  .detail-val {
+    font-size: 16px;
+    font-weight: 750;
+    color: #ffffff;
+    word-break: break-word;
+  }
+
+  .diag-box {
+    background: #081220;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: #b7c8de;
+    max-height: 200px;
+    overflow: auto;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+
+  /* PLAYER DE MÚSICA YOUTUBE (OTIMIZADO PARA NAVEGADOR DE TV) */
+  .music-dock {
+    position: fixed;
+    right: clamp(14px, 1.5vw, 28px);
+    bottom: clamp(44px, 4.6vh, 58px);
+    z-index: 900;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(13, 25, 43, 0.96);
+    border: 1px solid rgba(82, 214, 232, 0.42);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(10px);
+    max-width: min(600px, 95vw);
+  }
+
+  .music-dock.open { display: flex; }
+
+  .music-dock.compact .music-body { display: none; }
+  .music-dock.compact .yt-frame-wrap {
+    width: 200px;
+    height: 112px;
+  }
+
+  .yt-frame-wrap {
+    width: 224px;
+    height: 126px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #050b14;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    flex: none;
+    position: relative;
+  }
+
+  .yt-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .music-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .music-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .music-title {
+    font-size: 13px;
+    font-weight: 850;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .music-status {
+    font-size: 11px;
+    color: var(--cyan);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .music-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .m-btn {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: #1a2f4d;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .m-btn:hover {
+    background: #254169;
+    border-color: rgba(82, 214, 232, 0.55);
+  }
+
+  .m-btn.primary {
+    background: rgba(82, 214, 232, 0.18);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .vol-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #cfe0f5;
+    min-width: 40px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .music-dock-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: none;
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 1200px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .summary { grid-template-columns: 1fr; }
+    .board { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+    .column { min-height: 320px; }
+  }
+
+  @media (max-width: 720px) {
+    .topbar { flex-direction: column; align-items: flex-start; }
+    .right-head { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .board, .board.cols-3 { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .footer { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">CAST</div>
+      <div>
+        <h1>Status das Obras</h1>
+        <div class="subtitle">CAST Móveis Planejados <span style="color:#52677f">•</span> Galpão, Entregas e Montagens em Andamento</div>
+      </div>
+    </div>
+
+    <div class="right-head">
+      <div class="controls">
+        <div class="btn-group">
+          <button class="ctrl-btn" id="viewModeBtn" type="button" onclick="toggleViewMode()">📺 Modo TV 3 Etapas</button>
+          <button class="ctrl-btn" id="playPauseBtn" type="button" onclick="toggleRotation()">⏸ Pausar</button>
+          <button class="ctrl-btn" id="cleanModeBtn" type="button" onclick="toggleCleanMode()">✨ Modo TV limpo</button>
+          <button class="ctrl-btn" type="button" onclick="refreshData()">↻ Atualizar</button>
+          <button class="ctrl-btn" type="button" onclick="toggleFullscreen()">⛶ Tela cheia</button>
+          <button class="ctrl-btn" id="musicToggleBtn" type="button" onclick="toggleMusicDock()">🎵 Música</button>
+          <button class="ctrl-btn" type="button" onclick="openConfigModal()">⚙ Planilha</button>
+        </div>
+        <div class="refresh-status" id="refreshStatus">Sincronização automática a cada 20 s</div>
+      </div>
+
+      <div class="datebox">
+        <div class="time" id="clock">--:--</div>
+        <div class="date" id="today">--</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="toolbar" id="toolbar">
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text" placeholder="Buscar cliente, contrato, montador, loja ou observação..." oninput="onSearchInput()">
+      <button class="search-clear" id="searchClear" type="button" onclick="clearSearch()">✕</button>
+    </div>
+
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-filter="all" onclick="setFilter('all')">Todas</button>
+      <button class="chip" data-filter="galpao" onclick="setFilter('galpao')">Galpão</button>
+      <button class="chip" data-filter="aguardando" onclick="setFilter('aguardando')">Aguardando Montagem</button>
+      <button class="chip" data-filter="montagem_all" onclick="setFilter('montagem_all')">Todas Montagens</button>
+      <button class="chip" data-filter="montagem_matriz" onclick="setFilter('montagem_matriz')">Matriz</button>
+      <button class="chip" data-filter="montagem_select" onclick="setFilter('montagem_select')">Select</button>
+      <button class="chip" data-filter="montagem_filial" onclick="setFilter('montagem_filial')">Filial</button>
+    </div>
+
+    <select class="sort-select" id="sortSelect" onchange="onSortChange()">
+      <option value="sheet">Ordem da planilha</option>
+      <option value="alpha">Cliente (A → Z)</option>
+      <option value="vl">Maior Volume (VL)</option>
+      <option value="date">Data (mais antiga)</option>
+    </select>
+  </section>
+
+  <div class="tv-slide-bar" id="tvSlideBar">
+    <div class="slide-tabs">
+      <button class="slide-tab active" data-slide="0" onclick="jumpSlide(0)">1. Planejados no Galpão</button>
+      <button class="slide-tab" data-slide="1" onclick="jumpSlide(1)">2. Entregues Aguardando Montagens</button>
+      <button class="slide-tab" data-slide="2" onclick="jumpSlide(2)">3. Montagens em Andamento (Matriz • Select • Filial)</button>
+    </div>
+    <span style="color:var(--muted);font-size:13px;font-weight:700" id="slideCountdown">Próxima etapa em 15 s</span>
+  </div>
+
+  <div class="board-wrap">
+
+    <main class="board" id="board"></main>
+  </div>
+
+  <footer class="footer">
+    <div class="cycle">
+      <span><b>FLUXO DE OBRAS</b></span><span class="sep">›</span>
+      <span>Planejados no Galpão</span><span class="sep">›</span>
+      <span>Entregues Aguardando Montagem</span><span class="sep">›</span>
+      <span>Montagens em Andamento (Matriz / Select / Filial)</span>
+    </div>
+    <div class="tag">ATUALIZAÇÃO AUTOMÁTICA 20s • CLIQUE NO CARD PARA DETALHES</div>
+  </footer>
+</div>
+
+<!-- MODAL DETALHES DA OBRA -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <div id="detailStageBadge" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px"></div>
+        <h2 id="detailTitle">Detalhes da Obra</h2>
+      </div>
+      <button class="ctrl-btn" type="button" onclick="closeDetailModal()">✕ Fechar</button>
+    </div>
+    <div class="detail-grid" id="detailGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAÇÃO E DIAGNÓSTICO -->
+<div class="modal-backdrop" id="configModal" onclick="if(event.target===this) closeConfigModal()">
+  <div class="modal">
+    <h2>Planilha Publicada e Diagnóstico</h2>
+    <p>
+      Link principal conectado à aba publicada (<code>gid=1377885945</code>). Se a tabela <b>PLANEJADOS NO GALPÃO</b> estiver publicada em uma segunda aba separada, cole o link dela no campo opcional abaixo.
+    </p>
+    <div class="detail-label">Link principal (publicado na web)</div>
+    <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml?gid=...">
+    <div class="detail-label">Link secundário (opcional — ex.: aba Planejados no Galpão se separada)</div>
+    <input type="text" id="sheetUrlInput2" placeholder="Opcional — deixe em branco se tudo estiver na mesma aba">
+    <div class="detail-label">Diagnóstico da última leitura</div>
+    <div class="diag-box" id="diagBox">Aguardando leitura...</div>
+    <div class="modal-actions">
+      <button class="ctrl-btn" type="button" onclick="resetSheetUrls()">Restaurar padrão</button>
+      <button class="ctrl-btn" type="button" onclick="closeConfigModal()">Cancelar</button>
+      <button class="ctrl-btn active" type="button" onclick="saveSheetUrls()">Salvar e Reconectar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PLAYER FLUTUANTE YOUTUBE (NAVEGADOR DA TV) -->
+<aside class="music-dock" id="musicDock" aria-label="Player de Música YouTube">
+  <div class="yt-frame-wrap" id="ytFrameWrap">
+    <div id="ytPlayerHost"></div>
+  </div>
+  <div class="music-body">
+    <div class="music-head">
+      <div style="min-width:0">
+        <div class="music-title" id="musicTitle">Música Ambiente (YouTube)</div>
+        <div class="music-status" id="musicStatus">Clique em ▶ para iniciar o som na TV</div>
+      </div>
+    </div>
+    <div class="music-controls">
+      <button class="m-btn primary" id="musicPlayBtn" type="button" onclick="toggleMusicPlay()">▶ Tocar</button>
+      <button class="m-btn" id="musicPrevBtn" type="button" onclick="musicPrev()" title="Música anterior">⏮</button>
+      <button class="m-btn" id="musicNextBtn" type="button" onclick="musicNext()" title="Próxima música">⏭</button>
+      <button class="m-btn" type="button" onclick="changeMusicVolume(-10)" title="Diminuir volume">🔉 −</button>
+      <span class="vol-badge" id="musicVolLabel">50%</span>
+      <button class="m-btn" type="button" onclick="changeMusicVolume(10)" title="Aumentar volume">🔊 +</button>
+      <button class="m-btn" type="button" onclick="openMusicModal()">⚙ Playlist</button>
+    </div>
+  </div>
+  <div class="music-dock-side">
+    <button class="m-btn" id="musicCompactBtn" type="button" onclick="toggleMusicCompact()" title="Minimizar ou expandir">▁</button>
+    <button class="m-btn" type="button" onclick="stopAndCloseMusic()" title="Parar e fechar player">✕</button>
+  </div>
+</aside>
+
+<!-- MODAL CONFIGURAÇÃO DE PLAYLIST DO YOUTUBE -->
+<div class="modal-backdrop" id="musicModal" onclick="if(event.target===this) closeMusicModal()">
+  <div class="modal">
+    <h2>Playlist ou Rádio do YouTube na TV</h2>
+    <p>
+      Cole abaixo o link de qualquer <b>playlist pública</b>, <b>vídeo longo</b> ou <b>live 24h</b> do YouTube.
+      A miniatura fica visível no canto inferior direito para que o navegador da própria Smart TV não pause o áudio.
+    </p>
+    <div class="detail-label">Link da playlist ou vídeo do YouTube</div>
+    <input type="text" id="musicUrlInput" placeholder="https://www.youtube.com/playlist?list=... ou https://www.youtube.com/watch?v=...">
+    <div class="detail-label" style="margin-bottom:6px">Sugestões rápidas 24h sem bloqueio (1 clique)</div>
+    <div class="preset-row">
+      <button class="ctrl-btn" type="button" onclick="applyMusicPreset('https://www.youtube.com/watch?v=jfKfPfyJRdk', 'Lofi Radio 24h')">🎧 Lofi Radio 24h</button>
+      <button class="ctrl-btn" type="button" onclick="applyMusicPreset('https://www.youtube.com/watch?v=4xDzrJKXOOY', 'Synthwave Radio 24h')">🌆 Synthwave 24h</button>
+    </div>
+    <p style="font-size:12px;margin-top:0">
+      <b>Dica para Smart TV:</b> Se alguma faixa de uma playlist comercial bloquear reprodução fora do YouTube, o painel pula automaticamente para a próxima música.
+    </p>
+    <div class="modal-actions">
+      <button class="ctrl-btn" type="button" onclick="closeMusicModal()">Cancelar</button>
+      <button class="ctrl-btn active" type="button" onclick="saveMusicUrl()">Salvar e Tocar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_PUBLISHED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS6_YofEFYjlIH0-YHSLIgrHUQySqlU6s661S618bk0iVO6qdGqn7vS--V_smy1OCXrgCs4IrJMEP-w/pubhtml?gid=1377885945&single=true";
+const SECONDARY_AUTO_FALLBACK_URL = "https://docs.google.com/spreadsheets/d/1jajiFLZMzXpgPiW_CPaTcWQ8hLVNizZ72xABFkbw0TE/edit?gid=1038532423#gid=1038532423";
+const STORAGE_KEY_1 = "cast_status_obras_pub_url_v2";
+const STORAGE_KEY_2 = "cast_status_obras_pub_url2_v2";
+
+const BUCKETS = [
+  { id: "galpao",          title: "Planejados no Galpão",           short: "Galpão",           group: 1, color: "#52d6e8", sub: "Depósito / liberação" },
+  { id: "aguardando",      title: "Entregues Aguardando Montagens", short: "Aguard. Montagem", group: 2, color: "#ffc857", sub: "Entregue no cliente" },
+  { id: "montagem_matriz", title: "Montagens em Andamento",         short: "Matriz",           group: 3, color: "#6d9eff", sub: "Unidade Matriz" },
+  { id: "montagem_select", title: "Montagens em Andamento",         short: "Select",           group: 3, color: "#b59cff", sub: "Unidade Select" },
+  { id: "montagem_filial", title: "Montagens em Andamento",         short: "Filial",           group: 3, color: "#4fd1a1", sub: "Unidade Filial" }
+];
+const BUCKET_MAP = Object.fromEntries(BUCKETS.map(b => [b.id, b]));
+
+// Snapshot de segurança caso a TV fique temporariamente sem internet (substituído assim que a planilha conectar)
+const FALLBACK_OBRAS = [
+  { uid:"fb_1", seq:1, stage:"galpao", cliente:"MAICO LIMA", contrato:"85801", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"1294", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_2", seq:2, stage:"galpao", cliente:"QUEREN HAPUQUE", contrato:"168301", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"249", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_3", seq:3, stage:"galpao", cliente:"RICHARD CARVALHO", contrato:"230201", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"236", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_4", seq:4, stage:"galpao", cliente:"GABRIELA FIRMINO", contrato:"166503", liberacao:"LIBERADO", recebimento:"02-12", loja:"MATRIZ", vl:"123", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_6", seq:6, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"83401", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"28", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+  { uid:"fb_7", seq:7, stage:"galpao", cliente:"BRUNO RICARDO", contrato:"87101", liberacao:"LIBERADO", recebimento:"01-12", loja:"SELECT", vl:"25", sper:"", entrega:"", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", obs:"" },
+
+  { uid:"fb_8",  seq:8,  stage:"aguardando", cliente:"HUGO LEONARDO", contrato:"88404", loja:"SELECT", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADIL", projetista:"", previsaoTermino:"", vl:"438", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_9",  seq:9,  stage:"aguardando", cliente:"POLLYANA VICTORIA", contrato:"290301", loja:"MATRIZ", recebimento:"01-12", entrega:"01-12", inicioMontagem:"", montador:"ADEMIR XA", projetista:"", previsaoTermino:"", vl:"", obs:"imkal", liberacao:"", sper:"" },
+  { uid:"fb_10", seq:10, stage:"aguardando", cliente:"CAROLINE HELENA", contrato:"12204", loja:"MATRIZ", recebimento:"01-12", entrega:"16-08", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_11", seq:11, stage:"aguardando", cliente:"ARTHUR AMORIM", contrato:"25001", loja:"SELECT", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"785", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_12", seq:12, stage:"aguardando", cliente:"MAYARA APARECIDA", contrato:"46301", loja:"FILIAL", recebimento:"01-12", entrega:"02-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"204", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_13", seq:13, stage:"aguardando", cliente:"JEAN LUCAS BOSCARIOL", contrato:"47101", loja:"FILIAL", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"122", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_14", seq:14, stage:"aguardando", cliente:"NEEMIAS DE PAULA", contrato:"88101", loja:"SELECT", recebimento:"01-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"238", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_15", seq:15, stage:"aguardando", cliente:"ALISSON PEREIRA", contrato:"152004", loja:"MATRIZ", recebimento:"02-12", entrega:"03-12", inicioMontagem:"", montador:"", projetista:"", previsaoTermino:"", vl:"155", obs:"", liberacao:"", sper:"" },
+
+  { uid:"fb_16", seq:16, stage:"montagem_matriz", cliente:"MARIA FERNANDA", contrato:"171801", loja:"MATRIZ", recebimento:"06-11", entrega:"12-11", inicioMontagem:"17/11", montador:"EDIVALDO", projetista:"", previsaoTermino:"27-11", vl:"271", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_17", seq:17, stage:"montagem_matriz", cliente:"DIEGO TADEU BONILLIA", contrato:"238401", loja:"MATRIZ", recebimento:"13-11", entrega:"20-11", inicioMontagem:"23/11", montador:"ADIL", projetista:"", previsaoTermino:"27-11", vl:"309", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_18", seq:18, stage:"montagem_matriz", cliente:"ANDERSON VITORINO", contrato:"265501", loja:"MATRIZ", recebimento:"06-11", entrega:"27-11", inicioMontagem:"", montador:"HEMERSON", projetista:"", previsaoTermino:"", vl:"625", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_19", seq:19, stage:"montagem_matriz", cliente:"DANIELLE DA SILVA RODRIGUES", contrato:"107601", loja:"MATRIZ", recebimento:"13-11", entrega:"25-11", inicioMontagem:"", montador:"DIEGO", projetista:"", previsaoTermino:"", vl:"401", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_20", seq:20, stage:"montagem_matriz", cliente:"DIRCE ROSA", contrato:"108401", loja:"MATRIZ", recebimento:"06-11", entrega:"19-11", inicioMontagem:"", montador:"JOSUÉ", projetista:"", previsaoTermino:"", vl:"149", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_21", seq:21, stage:"montagem_matriz", cliente:"SARA MARIA", contrato:"269001", loja:"MATRIZ", recebimento:"06-11", entrega:"25-11", inicioMontagem:"", montador:"EDIVALDO", projetista:"", previsaoTermino:"", vl:"28", obs:"", liberacao:"", sper:"" },
+
+  { uid:"fb_22", seq:22, stage:"montagem_select", cliente:"MARCIO CARLOS", contrato:"80502", loja:"SELECT", recebimento:"26-10", entrega:"03-11", inicioMontagem:"10/11", montador:"UAEKSON", projetista:"", previsaoTermino:"", vl:"660", obs:"", liberacao:"", sper:"" },
+  { uid:"fb_23", seq:23, stage:"montagem_select", cliente:"LUIS GUSTAVO DINIZ SOARES / TATUI", contrato:"92301", loja:"SELECT", recebimento:"13-11", entrega:"25-11", inicioMontagem:"27/11", montador:"JUNINHO", projetista:"", previsaoTermino:"", vl:"374", obs:"", liberacao:"", sper:"" },
+
+  { uid:"fb_24", seq:24, stage:"montagem_filial", cliente:"BRUNO FERNANDES / SÓ A JOY", contrato:"74201", loja:"FILIAL", recebimento:"13-11", entrega:"24-11", inicioMontagem:"", montador:"MARCIEL", projetista:"", previsaoTermino:"", vl:"348", obs:"PAULO VAI CONVERSAR COM O MONTADOR", liberacao:"", sper:"" }
+];
+
+let obras = FALLBACK_OBRAS.slice();
+let activeFilter = "all";
+let searchQuery = "";
+let sortMode = "sheet";
+let viewMode = "kanban";
+let carouselSlide = 0;
+let isRotating = true;
+let slideElapsed = 0;
+let lastDiagText = "Aguardando primeira sincronização...";
+
+const SLIDE_DURATION_MS = 15000;
+const TICK_MS = 250;
+
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+const normalize = value => String(value ?? "")
+  .replace(/^\uFEFF/, "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/\s+/g, " ")
+  .trim()
+  .toUpperCase();
+
+function parseNumberVL(val) {
+  const clean = String(val || "").replace(/[^\d]/g, "");
+  return clean ? Number(clean) : 0;
+}
+
+
+function getSavedUrl1() { return localStorage.getItem(STORAGE_KEY_1) || DEFAULT_PUBLISHED_URL; }
+function getSavedUrl2() { return localStorage.getItem(STORAGE_KEY_2) || ""; }
+
+function parseSheetUrlInfo(rawUrl) {
+  const clean = String(rawUrl || "").trim();
+  const gidMatch = clean.match(/[?#&]gid=(\d+)/);
+  const gid = gidMatch ? gidMatch[1] : "";
+  const pubMatch = clean.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9-_]+)/);
+  if (pubMatch) return { type: "pub", id: pubMatch[1], gid };
+  const idMatch = clean.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (idMatch) return { type: "std", id: idMatch[1], gid };
+  return null;
+}
+
+function parseCsvText(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (ch === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows;
+}
+
+function fetchCsvDirect(csvUrl) {
+  return fetch(`${csvUrl}${csvUrl.includes("?") ? "&" : "?"}_=${Date.now()}`, { cache: "no-store" })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    })
+    .then(text => {
+      if (!text || text.trim().startsWith("<!DOCTYPE") || text.trim().startsWith("<html")) {
+        throw new Error("Resposta HTML em vez de CSV");
+      }
+      return parseCsvText(text);
+    });
+}
+
+let gvizCounter = 0;
+function fetchGvizJsonp(gvizUrl) {
+  return new Promise((resolve, reject) => {
+    const cbName = `__castObrasCb_${++gvizCounter}_${Date.now()}`;
+    const script = document.createElement("script");
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Tempo limite GViz excedido"));
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      script.remove();
+      delete window[cbName];
+    }
+
+    window[cbName] = data => {
+      cleanup();
+      if (!data || !data.table) {
+        reject(new Error("Resposta GViz sem tabela"));
+        return;
+      }
+      const cols = data.table.cols || [];
+      const rows = (data.table.rows || []).map(row =>
+        cols.map((_, i) => {
+          const cell = row.c && row.c[i];
+          if (!cell) return "";
+          if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") return String(cell.f);
+          if (cell.v !== undefined && cell.v !== null) return String(cell.v);
+          return "";
+        })
+      );
+      const colLabels = cols.map(c => String(c.label || "").trim());
+      if (colLabels.some(Boolean)) {
+        resolve([colLabels, ...rows]);
+      } else {
+        resolve(rows);
+      }
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Erro ao carregar JSONP GViz"));
+    };
+
+    const sep = gvizUrl.includes("?") ? "&" : "?";
+    script.src = `${gvizUrl}${sep}tqx=out:json;responseHandler:${cbName}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchMatrixFromUrl(rawUrl) {
+  const info = parseSheetUrlInfo(rawUrl);
+  if (!info) throw new Error("URL de planilha inválida");
+
+  const attempts = [];
+  if (info.type === "pub") {
+    const gidQ = info.gid ? `gid=${info.gid}&single=true&` : "";
+    const csvUrl = `https://docs.google.com/spreadsheets/d/e/${info.id}/pub?${gidQ}output=csv`;
+    const gvizBase = `https://docs.google.com/spreadsheets/d/e/${info.id}/gviz/tq${info.gid ? `?gid=${info.gid}` : ""}`;
+    attempts.push({ name: "CSV publicado", fn: () => fetchCsvDirect(csvUrl) });
+    attempts.push({ name: "GViz publicado (headers=0)", fn: () => fetchGvizJsonp(`${gvizBase}${gvizBase.includes("?") ? "&" : "?"}headers=0`) });
+    attempts.push({ name: "GViz publicado", fn: () => fetchGvizJsonp(gvizBase) });
+  } else {
+    const gidQ = info.gid ? `gid=${info.gid}` : "";
+    const gvizBase = `https://docs.google.com/spreadsheets/d/${info.id}/gviz/tq${gidQ ? `?${gidQ}` : ""}`;
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${info.id}/export?format=csv${gidQ ? `&${gidQ}` : ""}`;
+    attempts.push({ name: "GViz padrão (headers=0)", fn: () => fetchGvizJsonp(`${gvizBase}${gvizBase.includes("?") ? "&" : "?"}headers=0`) });
+    attempts.push({ name: "GViz padrão", fn: () => fetchGvizJsonp(gvizBase) });
+    attempts.push({ name: "CSV export", fn: () => fetchCsvDirect(csvUrl) });
+  }
+
+  let lastErr = null;
+  for (const att of attempts) {
+    try {
+      const matrix = await att.fn();
+      if (matrix && matrix.length) {
+        return { matrix, via: att.name };
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("Não foi possível ler a planilha.");
+}
+
+/* ============================================================================
+   PARSER 2D ESPECÍFICO PARA OS 5 BLOCOS DA PLANILHA CAST
+   ============================================================================ */
+function detectSectionBanner(cellText) {
+  const t = normalize(cellText);
+  if (!t || t.length < 6) return null;
+  if (t.includes("PLANEJADOS NO GALPAO") || t.includes("PLANEJADO NO GALPAO") || t === "GALPAO") {
+    return "galpao";
+  }
+  if (t.includes("ENTREGUES AGUARDANDO") || (t.includes("AGUARDANDO") && t.includes("MONTAG"))) {
+    return "aguardando";
+  }
+  if (t.includes("MONTAG") && t.includes("MATRIZ")) return "montagem_matriz";
+  if (t.includes("MONTAG") && t.includes("SELECT")) return "montagem_select";
+  if (t.includes("MONTAG") && t.includes("FILIAL")) return "montagem_filial";
+  if (t.includes("ANDAMENTO") && t.includes("MATRIZ")) return "montagem_matriz";
+  if (t.includes("ANDAMENTO") && t.includes("SELECT")) return "montagem_select";
+  if (t.includes("ANDAMENTO") && t.includes("FILIAL")) return "montagem_filial";
+  return null;
+}
+
+function isClienteHeaderCell(val) {
+  const t = normalize(val);
+  return t === "CLIENTE" || t.endsWith(" CLIENTE") || t === "CLIENTES";
+}
+
+function buildColumnMapFromHeaders(headerSlice, bucketId) {
+  const map = {};
+  headerSlice.forEach((rawH, idx) => {
+    const h = normalize(rawH);
+    if (!h) return;
+    if (h === "CLIENTE" || h.endsWith(" CLIENTE")) map.cliente = idx;
+    else if (h.includes("CONTRATO") || h === "OC") map.contrato = idx;
+    else if (h.includes("LIBERACAO")) map.liberacao = idx;
+    else if (h.includes("RECEBIMENTO")) map.recebimento = idx;
+    else if (h.includes("LOJA")) map.loja = idx;
+    else if (h.includes("ENTREGA")) map.entrega = idx;
+    else if (h.includes("INICIO")) map.inicioMontagem = idx;
+    else if (h.includes("MONTADOR")) map.montador = idx;
+    else if (h.includes("PROJETISTA")) map.projetista = idx;
+    else if (h.includes("PREVISAO") || h.includes("TERMINO")) map.previsaoTermino = idx;
+    else if (h === "VL" || h === "VI" || h.includes("VOLUME")) map.vl = idx;
+    else if (h === "S/PER" || h.includes("S/PER") || h.includes("SPER")) map.sper = idx;
+    else if (h.includes("OBSERVA") || h === "OBS") map.obs = idx;
+  });
+
+  if (bucketId === "galpao") {
+    if (map.cliente === undefined) map.cliente = 0;
+    if (map.contrato === undefined) map.contrato = 1;
+    if (map.liberacao === undefined) map.liberacao = 2;
+    if (map.recebimento === undefined) map.recebimento = 3;
+    if (map.loja === undefined) map.loja = 4;
+    if (map.vl === undefined) map.vl = 5;
+    if (map.sper === undefined) map.sper = 6;
+  } else {
+    if (map.cliente === undefined) map.cliente = 0;
+    if (map.contrato === undefined) map.contrato = 1;
+    if (map.loja === undefined) map.loja = 2;
+    if (map.recebimento === undefined) map.recebimento = 3;
+    if (map.entrega === undefined) map.entrega = 4;
+    if (map.inicioMontagem === undefined) map.inicioMontagem = 5;
+    if (map.montador === undefined) map.montador = 6;
+    if (map.projetista === undefined) map.projetista = 7;
+    if (map.previsaoTermino === undefined) map.previsaoTermino = 8;
+    if (map.vl === undefined) map.vl = 9;
+    if (map.obs === undefined) map.obs = 11;
+  }
+  return map;
+}
+
+function parseCastObrasMatrix(matrix, startSeq = 1) {
+  if (!matrix || !matrix.length) return { items: [], anchors: [] };
+
+  const maxCols = Math.max(...matrix.map(r => r.length), 0);
+  const grid = matrix.map(r => {
+    const row = new Array(maxCols).fill("");
+    for (let c = 0; c < r.length; c++) row[c] = String(r[c] ?? "").trim();
+    return row;
+  });
+
+  const anchors = [];
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < maxCols; c++) {
+      const bucketId = detectSectionBanner(grid[r][c]);
+      if (!bucketId) continue;
+      const dupSameRow = anchors.some(a => a.bannerRow === r && a.bucketId === bucketId && Math.abs(a.bannerCol - c) <= 12);
+      if (!dupSameRow) {
+        anchors.push({ bucketId, bannerRow: r, bannerCol: c, rawTitle: grid[r][c] });
+      }
+    }
+  }
+
+  if (!anchors.length) return { items: [], anchors: [] };
+
+  for (const a of anchors) {
+    let headerRow = -1;
+    let startCol = -1;
+
+    if (a.bannerRow === 0) {
+      for (let cc = a.bannerCol; cc >= Math.max(0, a.bannerCol - 8); cc--) {
+        if (isClienteHeaderCell(grid[0][cc])) {
+          headerRow = 0;
+          startCol = cc;
+          break;
+        }
+      }
+    }
+
+    if (headerRow < 0) {
+      for (let dr = 1; dr <= 2 && a.bannerRow + dr < grid.length; dr++) {
+        const rr = a.bannerRow + dr;
+        let bestCol = -1;
+        let bestDist = 999;
+        for (let cc = Math.max(0, a.bannerCol - 8); cc <= Math.min(maxCols - 1, a.bannerCol + 4); cc++) {
+          if (isClienteHeaderCell(grid[rr][cc])) {
+            const dist = Math.abs(cc - a.bannerCol);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestCol = cc;
+            }
+          }
+        }
+        if (bestCol >= 0) {
+          headerRow = rr;
+          startCol = bestCol;
+          break;
+        }
+      }
+    }
+
+    const defaultWidth = a.bucketId === "galpao" ? 7 : 12;
+    if (headerRow < 0) {
+      headerRow = a.bannerRow;
+      startCol = a.bucketId === "galpao" ? Math.max(0, a.bannerCol - 2) : Math.max(0, a.bannerCol);
+      a.headerRow = headerRow;
+      a.dataStartRow = a.bannerRow + 1;
+      a.startCol = startCol;
+      a.endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
+      a.colMap = buildColumnMapFromHeaders([], a.bucketId);
+    } else {
+      let endCol = Math.min(maxCols - 1, startCol + defaultWidth - 1);
+      for (let cc = startCol + 1; cc < Math.min(maxCols, startCol + 14); cc++) {
+        const cellH = grid[headerRow][cc];
+        if (cellH && isClienteHeaderCell(cellH)) {
+          endCol = cc - 1;
+          break;
+        }
+        if (cc > endCol) {
+          if (cellH) endCol = cc;
+          else break;
+        }
+      }
+      a.headerRow = headerRow;
+      a.dataStartRow = headerRow + 1;
+      a.startCol = startCol;
+      a.endCol = endCol;
+      a.colMap = buildColumnMapFromHeaders(grid[headerRow].slice(startCol, endCol + 1), a.bucketId);
+    }
+  }
+
+  const items = [];
+  let seq = startSeq;
+
+  for (const a of anchors) {
+    let limitRow = grid.length;
+    for (const other of anchors) {
+      if (other === a) continue;
+      if (other.bannerRow > a.bannerRow) {
+        const horizOverlap = !(other.endCol < a.startCol || other.startCol > a.endCol);
+        if (horizOverlap && other.bannerRow < limitRow) {
+          limitRow = other.bannerRow;
+        }
+      }
+    }
+
+    let blockItems = 0;
+    let firstRowUsed = -1;
+    let lastRowUsed = -1;
+
+    for (let r = a.dataStartRow; r < limitRow; r++) {
+      const slice = grid[r].slice(a.startCol, a.endCol + 1);
+      const nonEmpty = slice.filter(Boolean);
+
+      // Interrompe imediatamente na primeira linha em branco após o início dos dados do bloco
+      if (!nonEmpty.length) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
+      // Interrompe se encontrar qualquer outro banner conhecido
+      if (slice.some(c => detectSectionBanner(c))) break;
+
+      // Interrompe se encontrar cabeçalho repetido de uma nova tabela abaixo
+      const firstNorm = normalize(slice[a.colMap.cliente] || "");
+      const normSlice = slice.map(normalize);
+      const headerLikeCount = normSlice.filter(v =>
+        v === "CLIENTE" || v === "CLIENTES" || v === "CONTRATO" || v === "LOJA" ||
+        v.includes("LIBERACAO") || v.includes("RECEBIMENTO") || v === "MONTADOR" || v === "DATA ENTREGA"
+      ).length;
+      if (firstNorm === "CLIENTE" || firstNorm === "CLIENTES" || headerLikeCount >= 2) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
+      // Interrompe em linhas de totalização / resumo
+      if (/^(TOTAL|SUBTOTAL|QTDE?|QUANTIDADE|SOMA|RESUMO)\b/.test(normalize(nonEmpty.join(" ")))) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
+      const get = key => {
+        const idx = a.colMap[key];
+        return (idx !== undefined && slice[idx] !== undefined) ? String(slice[idx]).trim() : "";
+      };
+
+      const cliente = get("cliente");
+      const contrato = get("contrato");
+      const lojaRaw = get("loja");
+      const receb = get("recebimento");
+      const vlRaw = get("vl");
+
+      // Interrompe se encontrar um banner/título de outra seção não mapeada (célula única sem contrato/loja/data/VL)
+      if (nonEmpty.length === 1 && !contrato && !lojaRaw && !receb && !vlRaw) {
+        if (blockItems > 0) break;
+        continue;
+      }
+
+      if (!cliente && !contrato) continue;
+
+      let loja = lojaRaw;
+      if (!loja) {
+        if (a.bucketId === "montagem_matriz") loja = "MATRIZ";
+        else if (a.bucketId === "montagem_select") loja = "SELECT";
+        else if (a.bucketId === "montagem_filial") loja = "FILIAL";
+      }
+
+      if (firstRowUsed < 0) firstRowUsed = r + 1;
+      lastRowUsed = r + 1;
+      blockItems++;
+
+      items.push({
+        uid: `${a.bucketId}_${seq}_${contrato || cliente}`,
+        seq: seq++,
+        stage: a.bucketId,
+        cliente: cliente || `Contrato ${contrato}`,
+        contrato,
+        loja,
+        liberacao: get("liberacao"),
+        recebimento: receb,
+        entrega: get("entrega"),
+        inicioMontagem: get("inicioMontagem"),
+        montador: get("montador"),
+        projetista: get("projetista"),
+        previsaoTermino: get("previsaoTermino"),
+        vl: vlRaw,
+        sper: get("sper"),
+        obs: get("obs")
+      });
+    }
+    a.extractedCount = blockItems;
+    a.rowSpan = firstRowUsed > 0 ? `L${firstRowUsed}-L${lastRowUsed}` : "vazio";
+  }
+
+  return { items, anchors };
+}
+
+/* ============================================================================
+   SINCRONIZAÇÃO EM TEMPO REAL
+   ============================================================================ */
+async function refreshData() {
+  const url1 = getSavedUrl1();
+  const url2 = getSavedUrl2();
+  const diagLines = [];
+
+  try {
+    const res1 = await fetchMatrixFromUrl(url1);
+    const parsed1 = parseCastObrasMatrix(res1.matrix, 1);
+    diagLines.push(`Fonte 1 (${res1.via}): ${res1.matrix.length} linhas -> ${parsed1.items.length} obras`);
+    diagLines.push(`Blocos Fonte 1: ${parsed1.anchors.map(a => `${a.bucketId} (${a.extractedCount} itens, ${a.rowSpan}, C${a.startCol+1}-C${a.endCol+1})`).join(" | ") || "nenhum"}`);
+
+    let allItems = [...parsed1.items];
+    const hasGalpao = allItems.some(i => i.stage === "galpao");
+    const hasOther = allItems.some(i => i.stage !== "galpao");
+
+    const secondUrlToTry = url2 || ((!hasGalpao || !hasOther) ? SECONDARY_AUTO_FALLBACK_URL : "");
+    if (secondUrlToTry) {
+      try {
+        const res2 = await fetchMatrixFromUrl(secondUrlToTry);
+        const parsed2 = parseCastObrasMatrix(res2.matrix, allItems.length + 1);
+        const existingStages = new Set(allItems.map(i => i.stage));
+        const extraItems = parsed2.items.filter(i => !existingStages.has(i.stage) || Boolean(url2));
+        if (extraItems.length) {
+          allItems = [...allItems, ...extraItems];
+        }
+        diagLines.push(`Fonte 2 (${res2.via}): ${extraItems.length} obras | Blocos: ${parsed2.anchors.map(a => `${a.bucketId} (${a.extractedCount}, ${a.rowSpan})`).join(" | ") || "nenhum"}`);
+      } catch (e2) {
+        diagLines.push(`Fonte 2 não utilizada: ${e2.message}`);
+      }
+    }
+
+    const galpaoList = allItems.filter(i => i.stage === "galpao");
+    const galpaoPreview = galpaoList.length
+      ? `Galpão (${galpaoList.length}): ` + galpaoList.slice(0, 8).map(g => `${g.cliente} (${g.contrato})`).join(", ") + (galpaoList.length > 8 ? ` ... +${galpaoList.length - 8} itens` : "")
+      : "Galpão: 0 itens";
+    lastDiagText = [...diagLines, galpaoPreview].join("\n");
+
+    if (allItems.length > 0) {
+      obras = allItems;
+      const nowStr = new Intl.DateTimeFormat("pt-BR", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      }).format(new Date());
+      document.getElementById("refreshStatus").textContent = `Atualizado às ${nowStr} • Sync 20 s`;
+      renderAll();
+    } else {
+      document.getElementById("refreshStatus").textContent = "Verificar aba em ⚙ Planilha";
+      renderAll();
+    }
+  } catch (err) {
+    lastDiagText = `Erro ao ler planilha: ${err.message}`;
+    document.getElementById("refreshStatus").textContent = "Nova tentativa de atualização em 20 s";
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   FILTROS, ORDENAÇÃO E RENDERIZAÇÃO
+   ============================================================================ */
+function parseBrDate(str) {
+  const m = String(str || "").match(/(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?/);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const d = Number(m[1]), mo = Number(m[2]) - 1;
+  let y = m[3] ? Number(m[3]) : new Date().getFullYear();
+  if (y < 100) y += 2000;
+  return new Date(y, mo, d).getTime();
+}
+
+function getFilteredObras() {
+  const q = normalize(searchQuery);
+  let list = obras.filter(item => {
+    if (activeFilter === "montagem_all") {
+      if (!item.stage.startsWith("montagem_")) return false;
+    } else if (activeFilter !== "all" && item.stage !== activeFilter) {
+      return false;
+    }
+    if (q) {
+      const hay = normalize([
+        item.cliente, item.contrato, item.loja, item.montador,
+        item.projetista, item.liberacao, item.recebimento,
+        item.entrega, item.inicioMontagem, item.previsaoTermino, item.obs
+      ].join(" "));
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortMode === "alpha") {
+    list = [...list].sort((a, b) => a.cliente.localeCompare(b.cliente, "pt-BR"));
+  } else if (sortMode === "vl") {
+    list = [...list].sort((a, b) => parseNumberVL(b.vl) - parseNumberVL(a.vl));
+  } else if (sortMode === "date") {
+    list = [...list].sort((a, b) => parseBrDate(a.entrega || a.recebimento) - parseBrDate(b.entrega || b.recebimento));
+  }
+  return list;
+}
+
+function sumVL(arr) {
+  return arr.reduce((acc, item) => acc + parseNumberVL(item.vl), 0);
+}
+
+
+function toggleMetricFilter(filterId) {
+  setFilter(activeFilter === filterId ? "all" : filterId);
+}
+
+function renderSummary() {
+  const gGalpao = obras.filter(o => o.stage === "galpao");
+  const gAguard = obras.filter(o => o.stage === "aguardando");
+  const gMatriz = obras.filter(o => o.stage === "montagem_matriz");
+  const gSelect = obras.filter(o => o.stage === "montagem_select");
+  const gFilial = obras.filter(o => o.stage === "montagem_filial");
+  const gMont   = [...gMatriz, ...gSelect, ...gFilial];
+
+
+  document.getElementById("summary").innerHTML = `
+    <button class="metric ${activeFilter === "galpao" ? "selected" : ""}" onclick="toggleMetricFilter('galpao')">
+      <div class="metric-left">
+        <span class="metric-label">Planejados no Galpão</span>
+        <div class="metric-sub"><span>No depósito aguardando saída</span></div>
+      </div>
+      <div class="metric-right">
+        <span class="metric-value" style="color:#52d6e8">${gGalpao.length}</span>
+        <span class="metric-vl">${sumVL(gGalpao).toLocaleString("pt-BR")} VL</span>
+      </div>
+    </button>
+
+    <button class="metric ${activeFilter === "aguardando" ? "selected" : ""}" onclick="toggleMetricFilter('aguardando')">
+      <div class="metric-left">
+        <span class="metric-label">Entregues Aguardando Montagens</span>
+        <div class="metric-sub"><span>Fila de montagem no cliente</span></div>
+      </div>
+      <div class="metric-right">
+        <span class="metric-value" style="color:#ffc857">${gAguard.length}</span>
+        <span class="metric-vl">${sumVL(gAguard).toLocaleString("pt-BR")} VL</span>
+      </div>
+    </button>
+
+    <button class="metric ${activeFilter === "montagem_all" ? "selected" : ""}" onclick="toggleMetricFilter('montagem_all')">
+      <div class="metric-left">
+        <span class="metric-label">Montagens em Andamento</span>
+        <div class="metric-sub">
+          <div class="unit-pills">
+            <span class="unit-pill" style="color:#6d9eff">Matriz: ${gMatriz.length}</span>
+            <span class="unit-pill" style="color:#b59cff">Select: ${gSelect.length}</span>
+            <span class="unit-pill" style="color:#4fd1a1">Filial: ${gFilial.length}</span>
+          </div>
+        </div>
+      </div>
+      <div class="metric-right">
+        <span class="metric-value" style="color:#4fd1a1">${gMont.length}</span>
+        <span class="metric-vl">${sumVL(gMont).toLocaleString("pt-BR")} VL</span>
+      </div>
+    </button>
+  `;
+}
+
+function getVisibleBuckets() {
+  if (viewMode === "carousel") {
+    if (carouselSlide === 0) return [BUCKET_MAP.galpao];
+    if (carouselSlide === 1) return [BUCKET_MAP.aguardando];
+    return [BUCKET_MAP.montagem_matriz, BUCKET_MAP.montagem_select, BUCKET_MAP.montagem_filial];
+  }
+  if (activeFilter === "all") return BUCKETS;
+  if (activeFilter === "montagem_all") {
+    return [BUCKET_MAP.montagem_matriz, BUCKET_MAP.montagem_select, BUCKET_MAP.montagem_filial];
+  }
+  return [BUCKET_MAP[activeFilter]].filter(Boolean);
+}
+
+function lojaPillClass(loja) {
+  const n = normalize(loja);
+  if (n.includes("MATRIZ")) return "pill-blue";
+  if (n.includes("SELECT")) return "pill-purple";
+  if (n.includes("FILIAL")) return "pill-green";
+  return "pill-amber";
+}
+
+function renderCardHtml(item, bucket) {
+  const isGalpao = item.stage === "galpao";
+  const isMontagem = item.stage.startsWith("montagem_");
+
+  let rightBadges = "";
+  if (isGalpao) {
+    if (item.liberacao) {
+      const libCls = normalize(item.liberacao).includes("LIBERAD") ? "pill-green" : "pill-amber";
+      rightBadges += `<span class="pill-tag ${libCls}">${escapeHtml(item.liberacao)}</span>`;
+    }
+    if (item.loja) {
+      rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+    }
+  } else if (item.stage === "aguardando") {
+    if (item.loja) {
+      rightBadges += `<span class="pill-tag ${lojaPillClass(item.loja)}">${escapeHtml(item.loja)}</span>`;
+    }
+  } else if (isMontagem) {
+    if (item.previsaoTermino) {
+      rightBadges += `<span class="pill-tag pill-amber">Prev: ${escapeHtml(item.previsaoTermino)}</span>`;
+    } else if (item.inicioMontagem) {
+      rightBadges += `<span class="pill-tag pill-green">Início: ${escapeHtml(item.inicioMontagem)}</span>`;
+    }
+  }
+
+  let montadorHtml = "";
+  if (!isGalpao) {
+    const hasMont = Boolean(item.montador);
+    const mCls = hasMont ? "assigned" : "pending";
+    montadorHtml = `
+      <div class="montador-row">
+        <span class="montador-label">Montador</span>
+        <span class="montador-name ${mCls}">${escapeHtml(hasMont ? item.montador : "A escalar")}</span>
+      </div>`;
+  }
+
+  const kvs = [];
+  if (isGalpao) {
+    kvs.push(["Receb. Depósito", item.recebimento || "--"]);
+    kvs.push(["Volumes (VL)", item.vl || "--"]);
+    if (item.sper) kvs.push(["S/PER", item.sper]);
+  } else {
+    kvs.push(["Recebimento", item.recebimento || "--"]);
+    kvs.push(["Entrega", item.entrega || "--"]);
+    if (item.inicioMontagem) kvs.push(["Início Mont.", item.inicioMontagem]);
+    if (item.vl) kvs.push(["Volumes (VL)", item.vl]);
+    if (item.projetista) kvs.push(["Projetista", item.projetista]);
+  }
+
+  const gridHtml = kvs.map(([k, v]) => `
+    <div>
+      <div class="kv-label">${escapeHtml(k)}</div>
+      <div class="kv-val">${escapeHtml(v)}</div>
+    </div>
+  `).join("");
+
+  const obsHtml = item.obs ? `<div class="obs-box">⚠ ${escapeHtml(item.obs)}</div>` : "";
+
+  return `
+    <article class="card" style="--accent:${bucket.color}" data-uid="${escapeHtml(item.uid)}" onclick="openDetailModal(this.dataset.uid)">
+      <div class="card-top">
+        <span class="oc-badge">${escapeHtml(item.contrato ? "CONT. " + item.contrato : "#" + item.seq)}</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${rightBadges}</div>
+      </div>
+      <h3 class="client-name">${escapeHtml(item.cliente)}</h3>
+      ${montadorHtml}
+      <div class="card-grid">${gridHtml}</div>
+      ${obsHtml}
+    </article>`;
+}
+
+function renderBoard() {
+  const board = document.getElementById("board");
+  const visibleBuckets = getVisibleBuckets();
+
+  board.classList.remove("cols-1", "cols-3");
+  if (visibleBuckets.length === 1) board.classList.add("cols-1");
+  else if (visibleBuckets.length === 3) board.classList.add("cols-3");
+
+
+  const filtered = getFilteredObras();
+
+  board.innerHTML = visibleBuckets.map(bucket => {
+    const items = filtered.filter(o => o.stage === bucket.id);
+    const colVL = sumVL(items);
+    const cardsHtml = items.length
+      ? items.map(item => renderCardHtml(item, bucket)).join("")
+      : `<div class="empty">Nenhuma obra nesta etapa.</div>`;
+
+    const displayTitle = bucket.group === 3 ? `Montagens • ${bucket.short}` : bucket.title;
+    const subText = colVL > 0 ? `${bucket.sub} • ${colVL.toLocaleString("pt-BR")} VL` : bucket.sub;
+
+    return `
+      <section class="column">
+        <div class="column-head">
+          <div class="column-title-wrap">
+            <span class="column-dot" style="background:${bucket.color};box-shadow:0 0 10px ${bucket.color}88"></span>
+            <div style="min-width:0">
+              <div class="column-title">${escapeHtml(displayTitle)}</div>
+              <span class="column-sub">${escapeHtml(subText)}</span>
+            </div>
+          </div>
+          <span class="count" style="color:${bucket.color}">${items.length}</span>
+        </div>
+        <div class="cards" data-auto-scroll="true">${cardsHtml}</div>
+      </section>`;
+  }).join("");
+}
+
+function renderAll() {
+  renderSummary();
+  renderBoard();
+  document.querySelectorAll("#filterChips .chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+  });
+}
+
+function setFilter(filterId) {
+  activeFilter = filterId;
+  if (viewMode === "carousel") {
+    viewMode = "kanban";
+    updateViewModeUI();
+  }
+  renderAll();
+}
+
+function onSearchInput() {
+  searchQuery = document.getElementById("searchInput").value;
+  document.getElementById("searchClear").classList.toggle("show", searchQuery.length > 0);
+  renderAll();
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  searchQuery = "";
+  document.getElementById("searchClear").classList.remove("show");
+  renderAll();
+}
+
+function onSortChange() {
+  sortMode = document.getElementById("sortSelect").value;
+  renderAll();
+}
+
+function updateViewModeUI() {
+  const btn = document.getElementById("viewModeBtn");
+  const slideBar = document.getElementById("tvSlideBar");
+  if (viewMode === "carousel") {
+    btn.textContent = "▦ Ver Todas (5 Colunas)";
+    btn.classList.add("active");
+    slideBar.classList.add("show");
+    document.querySelectorAll(".slide-tab").forEach(t => {
+      t.classList.toggle("active", Number(t.dataset.slide) === carouselSlide);
+    });
+  } else {
+    btn.textContent = "📺 Modo TV 3 Etapas";
+    btn.classList.remove("active");
+    slideBar.classList.remove("show");
+  }
+}
+
+function toggleViewMode() {
+  viewMode = viewMode === "kanban" ? "carousel" : "kanban";
+  slideElapsed = 0;
+  if (viewMode === "carousel") activeFilter = "all";
+  updateViewModeUI();
+  renderAll();
+}
+
+function jumpSlide(idx) {
+  carouselSlide = idx;
+  slideElapsed = 0;
+  updateViewModeUI();
+  renderBoard();
+}
+
+function toggleRotation() {
+  isRotating = !isRotating;
+  const btn = document.getElementById("playPauseBtn");
+  btn.textContent = isRotating ? "⏸ Pausar" : "▶ Retomar";
+  btn.classList.toggle("paused", !isRotating);
+}
+
+function toggleCleanMode() {
+  const clean = document.body.classList.toggle("tv-clean");
+  const btn = document.getElementById("cleanModeBtn");
+  btn.textContent = clean ? "🔎 Mostrar filtros" : "✨ Modo TV limpo";
+  btn.classList.toggle("active", clean);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+/* DETALHES MODAL */
+function openDetailModal(uid) {
+  const item = obras.find(o => o.uid === uid);
+  if (!item) return;
+  const bucket = BUCKET_MAP[item.stage] || BUCKETS[0];
+
+  const badge = document.getElementById("detailStageBadge");
+  badge.textContent = bucket.group === 3 ? `${bucket.title} — ${bucket.short}` : bucket.title;
+  badge.style.color = bucket.color;
+  document.getElementById("detailTitle").textContent = item.cliente;
+
+  const fields = [
+    ["Contrato", item.contrato],
+    ["Loja / Unidade", item.loja],
+    ["Liberação Financeira", item.liberacao],
+    ["Recebimento", item.recebimento],
+    ["Data Entrega", item.entrega],
+    ["Início Montagem", item.inicioMontagem],
+    ["Montador", item.montador],
+    ["Projetista Responsável", item.projetista],
+    ["Previsão de Término", item.previsaoTermino],
+    ["Volumes (VL)", item.vl],
+    ["S/PER", item.sper],
+    ["Observações", item.obs]
+  ].filter(([, v]) => String(v || "").trim() !== "");
+
+  document.getElementById("detailGrid").innerHTML = fields.map(([k, v]) => `
+    <div class="detail-item ${String(v).length > 36 || k === "Observações" ? "full" : ""}">
+      <div class="detail-label">${escapeHtml(k)}</div>
+      <div class="detail-val">${escapeHtml(v)}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function closeDetailModal() { document.getElementById("detailModal").classList.remove("open"); }
+
+/* CONFIG MODAL */
+function openConfigModal() {
+  document.getElementById("sheetUrlInput").value = getSavedUrl1();
+  document.getElementById("sheetUrlInput2").value = getSavedUrl2();
+  document.getElementById("diagBox").textContent = lastDiagText;
+  document.getElementById("configModal").classList.add("open");
+}
+function closeConfigModal() { document.getElementById("configModal").classList.remove("open"); }
+function saveSheetUrls() {
+  const v1 = document.getElementById("sheetUrlInput").value.trim();
+  const v2 = document.getElementById("sheetUrlInput2").value.trim();
+  if (v1) localStorage.setItem(STORAGE_KEY_1, v1);
+  if (v2) localStorage.setItem(STORAGE_KEY_2, v2);
+  else localStorage.removeItem(STORAGE_KEY_2);
+  closeConfigModal();
+  refreshData();
+}
+function resetSheetUrls() {
+  localStorage.removeItem(STORAGE_KEY_1);
+  localStorage.removeItem(STORAGE_KEY_2);
+  closeConfigModal();
+  refreshData();
+}
+
+/* ROTAÇÃO E ROLAGEM AUTOMÁTICA TV 43" */
+function tickTV() {
+  if (!isRotating) return;
+
+  if (viewMode === "carousel") {
+    slideElapsed += TICK_MS;
+    const rem = Math.max(1, Math.ceil((SLIDE_DURATION_MS - slideElapsed) / 1000));
+    document.getElementById("slideCountdown").textContent = `Próxima etapa em ${rem} s`;
+    if (slideElapsed >= SLIDE_DURATION_MS) {
+      slideElapsed = 0;
+      carouselSlide = (carouselSlide + 1) % 3;
+      updateViewModeUI();
+      renderBoard();
+    }
+  }
+
+  document.querySelectorAll('.cards[data-auto-scroll="true"]').forEach(container => {
+    if (container.matches(":hover")) return;
+    const maxScroll = container.scrollHeight - container.clientHeight;
+    if (maxScroll <= 8) return;
+    if (!container.dataset.dir) container.dataset.dir = "1";
+    if (!container.dataset.pauseTicks) container.dataset.pauseTicks = "0";
+    const pause = Number(container.dataset.pauseTicks);
+    if (pause > 0) {
+      container.dataset.pauseTicks = String(pause - 1);
+      return;
+    }
+    const dir = Number(container.dataset.dir);
+    container.scrollTop += dir * 1.15;
+    if (dir > 0 && container.scrollTop >= maxScroll - 2) {
+      container.dataset.dir = "-1";
+      container.dataset.pauseTicks = "14";
+    } else if (dir < 0 && container.scrollTop <= 2) {
+      container.dataset.dir = "1";
+      container.dataset.pauseTicks = "14";
+    }
+  });
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent = new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit", minute: "2-digit"
+  }).format(now);
+  document.getElementById("today").textContent = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long", day: "2-digit", month: "long", year: "numeric"
+  }).format(now);
+}
+
+let idleTimer;
+function resetIdleCursor() {
+  document.body.classList.remove("tv-idle");
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => document.body.classList.add("tv-idle"), 4500);
+}
+
+["mousemove", "mousedown", "keydown", "touchstart"].forEach(evt =>
+  document.addEventListener(evt, resetIdleCursor, { passive: true })
+);
+
+
+/* ============================================================================
+   PLAYER DE MÚSICA YOUTUBE (OTIMIZADO PARA NAVEGADOR NATIVO DE SMART TV)
+   Correção Erro 153: meta referrer + referrerpolicy no iframe + origin HTTPS
+   + iframe montado já com URL válida (playlist ou vídeo) >= 200px.
+   ============================================================================ */
+const MUSIC_URL_KEY = "cast_obras_yt_url_v1";
+const MUSIC_VOL_KEY = "cast_obras_yt_vol_v1";
+const DEFAULT_MUSIC_URL = "https://www.youtube.com/watch?v=jfKfPfyJRdk";
+
+let ytPlayer = null;
+let ytApiLoaded = false;
+let ytApiLoading = false;
+let ytErrorSkips = 0;
+let currentMusicSrc = null;
+let musicVolume = Number(localStorage.getItem(MUSIC_VOL_KEY) || "60");
+if (!Number.isFinite(musicVolume) || musicVolume < 0 || musicVolume > 100) musicVolume = 60;
+
+function getSavedMusicUrl() {
+  return localStorage.getItem(MUSIC_URL_KEY) || DEFAULT_MUSIC_URL;
+}
+
+function isHttpContext() {
+  return window.location.protocol === "https:" || window.location.protocol === "http:";
+}
+
+function parseYouTubeSource(rawInput) {
+  const input = String(rawInput || DEFAULT_MUSIC_URL).trim();
+  let listId = "";
+  let videoId = "";
+
+  if (/^(PL|OLAK5uy_|RD|UU|FL)[A-Za-z0-9_-]{8,}$/.test(input)) {
+    return { type: "playlist", listId: input, videoId: "" };
+  }
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
+    return { type: "video", listId: "", videoId: input };
+  }
+
+  try {
+    const normalizedUrl = /^https?:\/\//i.test(input) ? input : `https://${input}`;
+    const u = new URL(normalizedUrl);
+    listId = u.searchParams.get("list") || "";
+    videoId = u.searchParams.get("v") || "";
+
+    if (!videoId) {
+      const host = u.hostname.replace(/^www\./, "").toLowerCase();
+      const parts = u.pathname.split("/").filter(Boolean);
+      if (host === "youtu.be" && parts[0]) {
+        videoId = parts[0];
+      } else if (parts[0] === "live" || parts[0] === "embed" || parts[0] === "shorts") {
+        videoId = parts[1] || "";
+      }
+    }
+  } catch (_) {
+    const lm = input.match(/[?&]list=([A-Za-z0-9_-]+)/);
+    if (lm) listId = lm[1];
+    const vm = input.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+    if (vm) videoId = vm[1];
+  }
+
+  // Playlists privadas do sistema (WL = Assistir mais tarde, LL = Vídeos com gostei) não funcionam embutidas
+  if (listId === "WL" || listId === "LL") {
+    if (videoId) return { type: "video", listId: "", videoId, note: "Lista pessoal convertida para vídeo" };
+    return { type: "invalid_list", listId, videoId: "" };
+  }
+
+  if (listId) return { type: "playlist", listId, videoId };
+  if (videoId) return { type: "video", listId: "", videoId };
+  return { type: "video", listId: "", videoId: "jfKfPfyJRdk" };
+}
+
+function buildYouTubeEmbedUrl(src, autoplay) {
+  const params = new URLSearchParams();
+  params.set("enablejsapi", "1");
+  params.set("autoplay", autoplay ? "1" : "0");
+  params.set("controls", "1");
+  params.set("playsinline", "1");
+  params.set("rel", "0");
+  params.set("modestbranding", "1");
+  params.set("loop", "1");
+
+  if (isHttpContext() && window.location.origin && window.location.origin !== "null") {
+    params.set("origin", window.location.origin);
+    params.set("widget_referrer", window.location.href);
+  }
+
+  if (src.type === "playlist") {
+    params.set("listType", "playlist");
+    params.set("list", src.listId);
+    if (src.videoId) {
+      return `https://www.youtube.com/embed/${encodeURIComponent(src.videoId)}?${params.toString()}`;
+    }
+    return `https://www.youtube.com/embed/videoseries?${params.toString()}`;
+  }
+
+  params.set("playlist", src.videoId);
+  return `https://www.youtube.com/embed/${encodeURIComponent(src.videoId)}?${params.toString()}`;
+}
+
+function updateMusicButtonsUI(stateText, isPlaying) {
+  const playBtn = document.getElementById("musicPlayBtn");
+  const statusEl = document.getElementById("musicStatus");
+  const topBtn = document.getElementById("musicToggleBtn");
+  const volLabel = document.getElementById("musicVolLabel");
+  if (volLabel) volLabel.textContent = `${musicVolume}%`;
+  if (statusEl && stateText) statusEl.textContent = stateText;
+  if (playBtn) {
+    playBtn.textContent = isPlaying ? "⏸ Pausar" : "▶ Tocar";
+  }
+  if (topBtn) {
+    const isOpen = document.getElementById("musicDock").classList.contains("open");
+    topBtn.classList.toggle("active", isOpen);
+    topBtn.textContent = isPlaying ? "🎵 Tocando" : "🎵 Música";
+  }
+}
+
+function updatePlaylistButtonsVisibility(src) {
+  const showNav = src.type === "playlist";
+  document.getElementById("musicPrevBtn").style.display = showNav ? "inline-block" : "none";
+  document.getElementById("musicNextBtn").style.display = showNav ? "inline-block" : "none";
+}
+
+function loadYouTubeIframeApi() {
+  if (ytApiLoaded && window.YT && window.YT.Player) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("API YouTube demorou para responder")), 7000);
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      ytApiLoaded = true;
+      clearTimeout(timeout);
+      if (typeof prevReady === "function") prevReady();
+      resolve();
+    };
+    if (!ytApiLoading) {
+      ytApiLoading = true;
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.onerror = () => {
+        clearTimeout(timeout);
+        ytApiLoading = false;
+        reject(new Error("Falha ao carregar API do YouTube"));
+      };
+      document.head.appendChild(tag);
+    }
+  });
+}
+
+function destroyCurrentYtPlayer() {
+  if (ytPlayer) {
+    try {
+      if (typeof ytPlayer.destroy === "function") ytPlayer.destroy();
+    } catch (_) {}
+    ytPlayer = null;
+  }
+}
+
+async function initOrLoadYouTube(autoplay = true, forceSrc = null) {
+  const src = forceSrc || parseYouTubeSource(getSavedMusicUrl());
+  currentMusicSrc = src;
+  updatePlaylistButtonsVisibility(src);
+  ytErrorSkips = 0;
+
+  if (src.type === "invalid_list") {
+    document.getElementById("musicTitle").textContent = "Playlist privada não suportada";
+    updateMusicButtonsUI("Use uma playlist Pública em ⚙ Playlist", false);
+    return;
+  }
+
+  document.getElementById("musicTitle").textContent =
+    src.type === "playlist" ? "Playlist do YouTube" : "Rádio / Vídeo YouTube";
+
+  if (!isHttpContext()) {
+    updateMusicButtonsUI("Erro 153: abra pelo link https:// do GitHub (não local)", false);
+  } else {
+    updateMusicButtonsUI("Conectando ao YouTube...", false);
+  }
+
+  // Destrói player antigo e cria iframe JÁ com referrerpolicy e URL válida (evita Erro 153)
+  destroyCurrentYtPlayer();
+  const wrap = document.getElementById("ytFrameWrap");
+  const embedUrl = buildYouTubeEmbedUrl(src, autoplay);
+  wrap.innerHTML = "";
+
+  const iframe = document.createElement("iframe");
+  iframe.id = "ytPlayerIframe";
+  iframe.width = "224";
+  iframe.height = "126";
+  iframe.src = embedUrl;
+  iframe.title = "Player de Música YouTube";
+  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+  iframe.setAttribute("allowfullscreen", "");
+  wrap.appendChild(iframe);
+
+  try {
+    await loadYouTubeIframeApi();
+    if (!document.getElementById("ytPlayerIframe")) return;
+
+    ytPlayer = new window.YT.Player("ytPlayerIframe", {
+      events: {
+        onReady: e => {
+          try {
+            e.target.setVolume(musicVolume);
+            if (autoplay) e.target.playVideo();
+          } catch (_) {}
+          if (isHttpContext()) {
+            updateMusicButtonsUI(autoplay ? "Pronto — clique em ▶ se a TV pedir som" : "Pronto para tocar", false);
+          }
+        },
+        onStateChange: e => {
+          const YTState = window.YT && window.YT.PlayerState;
+          if (!YTState) return;
+          if (e.data === YTState.PLAYING) {
+            ytErrorSkips = 0;
+            const info = e.target.getVideoData ? e.target.getVideoData() : null;
+            if (info && info.title) {
+              document.getElementById("musicTitle").textContent = info.title;
+            }
+            updateMusicButtonsUI("Tocando no navegador da TV", true);
+          } else if (e.data === YTState.PAUSED) {
+            updateMusicButtonsUI("Pausado", false);
+          } else if (e.data === YTState.BUFFERING) {
+            updateMusicButtonsUI("Carregando faixa...", true);
+          } else if (e.data === YTState.ENDED) {
+            if (src.type === "video") {
+              e.target.seekTo(0);
+              e.target.playVideo();
+            } else if (typeof e.target.nextVideo === "function") {
+              e.target.nextVideo();
+            }
+          }
+        },
+        onError: e => {
+          const code = e && e.data;
+          // Erro 153: configuração/referer ou playlist tipo Mix/privada
+          if (code === 153) {
+            if (!isHttpContext()) {
+              updateMusicButtonsUI("Erro 153: abra pelo link https:// do GitHub", false);
+              return;
+            }
+            if (src.type === "playlist" && src.videoId) {
+              updateMusicButtonsUI("Playlist bloqueada — tocando o vídeo principal...", true);
+              initOrLoadYouTube(true, { type: "video", listId: "", videoId: src.videoId });
+              return;
+            }
+            updateMusicButtonsUI("Erro 153: use uma playlist Pública ou Rádio 24h", false);
+            return;
+          }
+
+          if (src.type === "playlist" && ytErrorSkips < 8 && typeof e.target.nextVideo === "function") {
+            ytErrorSkips++;
+            updateMusicButtonsUI("Faixa bloqueada — pulando para próxima...", true);
+            setTimeout(() => {
+              try { e.target.nextVideo(); } catch (_) {}
+            }, 900);
+          } else {
+            updateMusicButtonsUI(`Vídeo indisponível (Erro ${code || "?"}) — troque em ⚙ Playlist`, false);
+          }
+        }
+      }
+    });
+  } catch (_) {
+    updateMusicButtonsUI("Player direto ativo — clique no ▶ dentro do vídeo", false);
+  }
+}
+
+function toggleMusicDock() {
+  const dock = document.getElementById("musicDock");
+  const willOpen = !dock.classList.contains("open");
+  dock.classList.toggle("open", willOpen);
+  if (willOpen) {
+    if (!document.getElementById("ytPlayerIframe")) {
+      initOrLoadYouTube(true);
+    } else if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+      ytPlayer.playVideo();
+    }
+  } else {
+    const playing = Boolean(ytPlayer && window.YT && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === window.YT.PlayerState.PLAYING);
+    updateMusicButtonsUI(null, playing);
+  }
+}
+
+function toggleMusicPlay() {
+  if (!ytPlayer || typeof ytPlayer.getPlayerState !== "function") {
+    initOrLoadYouTube(true);
+    return;
+  }
+  const st = ytPlayer.getPlayerState();
+  if (window.YT && st === window.YT.PlayerState.PLAYING) {
+    ytPlayer.pauseVideo();
+  } else {
+    try {
+      if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+      ytPlayer.setVolume(musicVolume);
+      ytPlayer.playVideo();
+    } catch (_) {
+      initOrLoadYouTube(true);
+    }
+  }
+}
+
+function musicNext() {
+  if (ytPlayer && typeof ytPlayer.nextVideo === "function") {
+    ytPlayer.nextVideo();
+  }
+}
+
+function musicPrev() {
+  if (ytPlayer && typeof ytPlayer.previousVideo === "function") {
+    ytPlayer.previousVideo();
+  }
+}
+
+function changeMusicVolume(delta) {
+  musicVolume = Math.max(0, Math.min(100, musicVolume + delta));
+  localStorage.setItem(MUSIC_VOL_KEY, String(musicVolume));
+  document.getElementById("musicVolLabel").textContent = `${musicVolume}%`;
+  if (ytPlayer && typeof ytPlayer.setVolume === "function") {
+    if (musicVolume > 0 && typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+    ytPlayer.setVolume(musicVolume);
+  }
+}
+
+function toggleMusicCompact() {
+  const dock = document.getElementById("musicDock");
+  const compact = dock.classList.toggle("compact");
+  document.getElementById("musicCompactBtn").textContent = compact ? "▢" : "▁";
+}
+
+function stopAndCloseMusic() {
+  const dock = document.getElementById("musicDock");
+  dock.classList.remove("open");
+  destroyCurrentYtPlayer();
+  document.getElementById("ytFrameWrap").innerHTML = "";
+  updateMusicButtonsUI("Parado", false);
+}
+
+function openMusicModal() {
+  document.getElementById("musicUrlInput").value = getSavedMusicUrl();
+  document.getElementById("musicModal").classList.add("open");
+}
+
+function closeMusicModal() {
+  document.getElementById("musicModal").classList.remove("open");
+}
+
+function applyMusicPreset(url, label) {
+  document.getElementById("musicUrlInput").value = url;
+  localStorage.setItem(MUSIC_URL_KEY, url);
+  closeMusicModal();
+  document.getElementById("musicDock").classList.add("open");
+  document.getElementById("musicTitle").textContent = label;
+  initOrLoadYouTube(true);
+}
+
+function saveMusicUrl() {
+  const val = document.getElementById("musicUrlInput").value.trim();
+  if (val) localStorage.setItem(MUSIC_URL_KEY, val);
+  closeMusicModal();
+  document.getElementById("musicDock").classList.add("open");
+  initOrLoadYouTube(true);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeDetailModal();
+    closeConfigModal();
+    closeMusicModal();
+  }
+});
+
+renderAll();
+updateClock();
+resetIdleCursor();
+refreshData();
+
+setInterval(refreshData, 20000);
+setInterval(updateClock, 15000);
+setInterval(tickTV, TICK_MS);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshData();
+});
+window.addEventListener("focus", refreshData);
+</script>
+</body>
+</html>
